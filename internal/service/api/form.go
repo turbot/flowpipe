@@ -45,7 +45,7 @@ func (api *APIService) getFormData(c *gin.Context) {
 		common.AbortWithError(c, perr.InternalWithMessage("error calculating hash"))
 		return
 	}
-	if hashString != uri.Hash {
+	if !util.HashEqual(hashString, uri.Hash) {
 		common.AbortWithError(c, perr.UnauthorizedWithMessage("invalid hash"))
 		return
 	}
@@ -112,7 +112,7 @@ func (api *APIService) postFormData(c *gin.Context) {
 		common.AbortWithError(c, perr.InternalWithMessage("error calculating hash"))
 		return
 	}
-	if hashString != uri.Hash {
+	if !util.HashEqual(hashString, uri.Hash) {
 		common.AbortWithError(c, perr.UnauthorizedWithMessage("invalid hash"))
 		return
 	}

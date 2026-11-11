@@ -1,12 +1,19 @@
 package util
 
 import (
+	"crypto/subtle"
+
 	"github.com/turbot/pipe-fittings/perr"
 	"github.com/turbot/pipe-fittings/utils"
 )
 
 func CalculateHash(s, salt string) (string, error) {
 	return utils.Base36Hash(s+salt, 13)
+}
+
+// HashEqual compares two hashes in constant time
+func HashEqual(expected, actual string) bool {
+	return subtle.ConstantTimeCompare([]byte(expected), []byte(actual)) == 1
 }
 
 func CalculateHashFromGlobalSalt(s string) (string, error) {

@@ -108,7 +108,7 @@ func (api *APIService) runTriggerHook(c *gin.Context) {
 		return
 	}
 
-	if hashString != webhookTriggerHash {
+	if !util.HashEqual(hashString, webhookTriggerHash) {
 		common.AbortWithError(c, perr.UnauthorizedWithMessage("invalid hash for webhook "+webhookTriggerName))
 		return
 	}

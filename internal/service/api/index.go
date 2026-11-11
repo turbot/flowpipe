@@ -68,17 +68,16 @@ type APIService struct {
 
 	httpServer *http.Server
 
-	HTTPAddress string
-	HTTPPort    int
+	HTTPAddress  string
+	HTTPPort     int
+	allowedHosts []string
 
 	// Status tracking for the API service.
 	Status    string
 	StartedAt *time.Time
 
-	StoppedAt      *time.Time `json:"stopped_at,omitempty"`
-	apiPrefixGroup *gin.RouterGroup
-	router         *gin.Engine
-	ModMetadata    RootModMetadata
+	StoppedAt   *time.Time `json:"stopped_at,omitempty"`
+	ModMetadata RootModMetadata
 }
 
 //go:embed all:assets
@@ -133,12 +132,8 @@ func WithHTTPPort(port int) APIServiceOption {
 	}
 }
 
-// Start starts services managed by the Manager.
-func (api *APIService) Start() error {
-
-	slog.Debug("API starting")
-	defer slog.Debug("API started")
-
+// newRouter returns the router for the API and the form UI
+func (api *APIService) newRouter() *gin.Engine {
 	// Set the gin mode based on our environment, to configure logging etc as appropriate
 	gin.SetMode(viper.GetString("environment"))
 	binding.EnableDecoderDisallowUnknownFields = true
@@ -158,9 +153,6 @@ func (api *APIService) Start() error {
 
 	router.Use(middleware.Serve("/form", middleware.LocalFile("./", true, "index.html", contentFS)))
 
-	apiPrefixGroup := router.Group(common.APIPrefix())
-	apiPrefixGroup.Use(common.ValidateAPIVersion)
-
 	// Limit the size of POST requests
 	// There doesn't seem a way to set the request size per path, but for now we have
 	// no requirement for different limits on different paths. So just set one limit
@@ -169,7 +161,6 @@ func (api *APIService) Start() error {
 
 	// Create compression middleware - exclude process logs as we handle compression within the API itself
 	compressionMiddleware := gzip.Gzip(gzip.DefaultCompression, gzip.WithExcludedPathsRegexs([]string{"^/api/.+/.*[avatar|\\.jsonl]$"}))
-	apiPrefixGroup.Use(compressionMiddleware)
 	router.Use(compressionMiddleware)
 
 	// Simple rate limiting:
@@ -189,20 +180,33 @@ func (api *APIService) Start() error {
 
 	router.Use(middleware.SecurityMiddleware(api.ctx))
 
+	// Group copies the handlers of its parent when it is created, so every router.Use call must come before this line
+	apiPrefixGroup := router.Group(common.APIPrefix())
+	apiPrefixGroup.Use(common.ValidateAPIVersion)
+
+	// Public routes: anyone who can reach the server can call them. The webhook, form, Slack and Teams routes check
+	// the hash in their URL.
 	service.RegisterPublicAPI(apiPrefixGroup)
-	api.PipelineRegisterAPI(apiPrefixGroup)
-	api.TriggerRegisterAPI(apiPrefixGroup)
-	api.VariableRegisterAPI(apiPrefixGroup)
-	api.ProcessRegisterAPI(apiPrefixGroup)
-	api.DocsRegisterAPI(apiPrefixGroup)
 	api.WebhookRegisterAPI(apiPrefixGroup)
 	api.FormRegisterAPI(apiPrefixGroup)
-	api.ModRegisterAPI(apiPrefixGroup)
-	api.IntegrationRegisterAPI(apiPrefixGroup)
-	api.NotifierRegisterAPI(apiPrefixGroup)
+	api.IntegrationCallbackRegisterAPI(apiPrefixGroup)
 
-	api.apiPrefixGroup = apiPrefixGroup
-	api.router = router
+	// Control routes: only this machine can call them. Group copies the handlers of apiPrefixGroup when it is
+	// created, so create it after the last apiPrefixGroup.Use call.
+	var controlGuards []gin.HandlerFunc
+	if api.listensOnLoopbackOnly() {
+		controlGuards = append(controlGuards, allowedHostMiddleware(api.allowedHosts))
+	}
+	controlGuards = append(controlGuards, crossOriginMiddleware())
+	control := apiPrefixGroup.Group("", controlGuards...)
+	api.PipelineRegisterAPI(control)
+	api.TriggerRegisterAPI(control)
+	api.VariableRegisterAPI(control)
+	api.ProcessRegisterAPI(control)
+	api.DocsRegisterAPI(control)
+	api.ModRegisterAPI(control)
+	api.IntegrationRegisterAPI(control)
+	api.NotifierRegisterAPI(control)
 
 	// Custom validators for our types
 	if v, ok := binding.Validator.Engine().(*validator.Validate); ok {
@@ -237,6 +241,26 @@ func (api *APIService) Start() error {
 			c.FileFromFS("/", http.FS(contentFS))
 		}
 	})
+
+	return router
+}
+
+// WithAllowedHosts sets the host names, other than this machine, that the control API accepts when it listens on
+// localhost only. Parse them with ParseAllowedHosts.
+func WithAllowedHosts(hosts []string) APIServiceOption {
+	return func(api *APIService) error {
+		api.allowedHosts = hosts
+		return nil
+	}
+}
+
+// Start starts services managed by the Manager.
+func (api *APIService) Start() error {
+
+	slog.Debug("API starting")
+	defer slog.Debug("API started")
+
+	router := api.newRouter()
 
 	// Server setup with graceful shutdown
 	api.httpServer = &http.Server{

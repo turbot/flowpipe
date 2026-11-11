@@ -9,7 +9,7 @@ func WithESService() ManagerOption {
 	}
 }
 
-func WithServerConfig(addr string, port int) ManagerOption {
+func WithServerConfig(addr string, port int, allowedHosts []string) ManagerOption {
 	return func(m *Manager) {
 
 		// map addr values as follows:
@@ -21,12 +21,12 @@ func WithServerConfig(addr string, port int) ManagerOption {
 			m.HTTPAddress = "localhost"
 		case "network":
 			// listen on all addresses
-			addr = ""
+			m.HTTPAddress = ""
 		default:
 			m.HTTPAddress = addr
-
 		}
 		m.HTTPPort = port
+		m.allowedHosts = allowedHosts
 		m.startup |= startES | startAPI | startScheduler
 	}
 }
