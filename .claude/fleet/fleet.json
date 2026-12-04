@@ -1,8 +1,15 @@
 {
   "warm": "go mod download && cd ui/form && yarn install --immutable",
   "warmProbe": "ui/form/node_modules",
-  "platforms": ["darwin", "linux"],
-  "tools": ["go", "node", "yarn"],
+  "platforms": [
+    "darwin",
+    "linux"
+  ],
+  "tools": [
+    "go",
+    "node",
+    "yarn"
+  ],
   "secrets": {},
   "chores": {
     "security-audit": {
@@ -20,6 +27,9 @@
       "off": true
     },
     "dependabot-cant-fix": {
+      "off": true
+    },
+    "dependencies": {
       "off": true
     }
   }
