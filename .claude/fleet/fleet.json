@@ -28,9 +28,6 @@
     },
     "dependabot-cant-fix": {
       "off": true
-    },
-    "dependencies": {
-      "off": true
     }
   }
 }
