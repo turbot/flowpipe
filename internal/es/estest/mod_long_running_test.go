@@ -119,6 +119,10 @@ func (suite *ModLongRunningTestSuite) TestSleepWithLoop() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 5*time.Millisecond, 40, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("finished", pex.Status)
 	assert.Equal(0, len(pex.Errors))
 	assert.Equal(4, len(pex.StepStatus["sleep.sleep"]["0"].StepExecutions))
@@ -143,6 +147,10 @@ func (suite *ModLongRunningTestSuite) TestHttpWithLoop() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 5*time.Millisecond, 40, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("finished", pex.Status)
 	assert.Equal(0, len(pex.Errors))
 	assert.Equal(4, len(pex.StepStatus["http.http"]["0"].StepExecutions))
@@ -162,6 +170,10 @@ func (suite *ModLongRunningTestSuite) TestTransformWithLoop() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 5*time.Millisecond, 40, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("finished", pex.Status)
 	assert.Equal(0, len(pex.Errors))
 	assert.Equal(4, len(pex.StepStatus["transform.transform"]["0"].StepExecutions))
@@ -284,6 +296,10 @@ func (suite *ModLongRunningTestSuite) TestMessageWithLoopFailed() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 5*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("failed", pex.Status)
 	assert.Equal(1, len(pex.Errors))
 }

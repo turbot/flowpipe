@@ -357,6 +357,10 @@ func (suite *EsTestSuite) TestErrorHandlingOnPipelines() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, cmd.Event, cmd.PipelineExecutionID, 100*time.Millisecond, 60, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 
 	// This pipeline: bad_http_not_ignored should not complete because there's a step that it can't start
 	// so in a way it's "not completed" but it has failed, since it will never be able to start that one step
@@ -562,6 +566,10 @@ func (suite *EsTestSuite) XTestBadEmail() {
 	}
 
 	ex, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, cmd.Event, cmd.PipelineExecutionID, 100*time.Millisecond, 50, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 
 	if pex.Status != "failed" {
 		assert.Fail("Pipeline should have failed")
