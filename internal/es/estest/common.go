@@ -71,12 +71,10 @@ func getPipelineExAndWait(suite *FlowpipeTestSuite, evt *event.Event, pipelineEx
 		return nil, nil, err
 	}
 
+	// The pipeline execution is recorded when the pipeline_queued event is handled, which can be after the execution
+	// itself exists. A miss here means "not recorded yet": keep polling inside the wait budget below.
 	pex := ex.PipelineExecutions[pipelineExecutionID]
-	if pex == nil {
-		return nil, nil, errors.New("Pipeline execution " + pipelineExecutionID + " not found")
-	}
-
-	if pex.Status == expectedState {
+	if pex != nil && pex.Status == expectedState {
 		return ex, pex, nil
 	}
 
@@ -97,7 +95,7 @@ func getPipelineExAndWait(suite *FlowpipeTestSuite, evt *event.Event, pipelineEx
 
 		pex = ex.PipelineExecutions[pipelineExecutionID]
 		if pex == nil {
-			return nil, nil, errors.New("Pipeline execution " + pipelineExecutionID + " not found")
+			continue
 		}
 
 		if pex.Status == expectedState || pex.Status == "failed" || pex.Status == "finished" {
@@ -106,6 +104,11 @@ func getPipelineExAndWait(suite *FlowpipeTestSuite, evt *event.Event, pipelineEx
 				break
 			}
 		}
+	}
+
+	// the wait budget ran out before the pipeline execution was ever recorded
+	if pex == nil {
+		return nil, nil, pipelineExecutionNotFound(pipelineExecutionID)
 	}
 
 	if !pex.IsComplete() {
@@ -174,14 +177,13 @@ func getPipelineExWaitForStepStarted(suite *FlowpipeTestSuite, evt *event.Event,
 		return nil, nil, nil, err
 	}
 
+	// A missing pipeline execution is not recorded yet (see getPipelineExAndWait): keep polling inside the wait budget.
 	pex := ex.PipelineExecutions[pipelineExecutionID]
-	if pex == nil {
-		return nil, nil, nil, errors.New("Pipeline execution " + pipelineExecutionID + " not found")
-	}
-
-	for _, stEx := range pex.StepExecutions {
-		if stEx.Name == stepName && slices.Contains(startedStatuses, stEx.Status) {
-			return ex, pex, stEx, nil
+	if pex != nil {
+		for _, stEx := range pex.StepExecutions {
+			if stEx.Name == stepName && slices.Contains(startedStatuses, stEx.Status) {
+				return ex, pex, stEx, nil
+			}
 		}
 	}
 
@@ -201,7 +203,7 @@ func getPipelineExWaitForStepStarted(suite *FlowpipeTestSuite, evt *event.Event,
 
 		pex = ex.PipelineExecutions[pipelineExecutionID]
 		if pex == nil {
-			return nil, nil, nil, errors.New("Pipeline execution " + pipelineExecutionID + " not found")
+			continue
 		}
 
 		for _, stEx := range pex.StepExecutions {
@@ -215,5 +217,13 @@ func getPipelineExWaitForStepStarted(suite *FlowpipeTestSuite, evt *event.Event,
 		}
 	}
 
+	if pex == nil {
+		return nil, nil, nil, pipelineExecutionNotFound(pipelineExecutionID)
+	}
+
 	return nil, nil, nil, fmt.Errorf("pipeline execution %s wait retries completed but expected step %s didn't start", pipelineExecutionID, stepName)
+}
+
+func pipelineExecutionNotFound(pipelineExecutionID string) error {
+	return errors.New("Pipeline execution " + pipelineExecutionID + " not found")
 }
