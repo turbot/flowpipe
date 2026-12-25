@@ -44,7 +44,18 @@ func NewFunctionQueue(name string) *FunctionQueue {
 }
 
 func (fq *FunctionQueue) RegisterCallback(callback chan error) {
+	fq.runLock.Lock()
+	defer fq.runLock.Unlock()
+
 	fq.CallbackChannels = append(fq.CallbackChannels, callback)
+}
+
+// count returns the number of queued calls that have not finished yet.
+func (fq *FunctionQueue) count() int {
+	fq.runLock.Lock()
+	defer fq.runLock.Unlock()
+
+	return fq.queueCount
 }
 
 func (fq *FunctionQueue) Enqueue(fn FunctionCall) {
@@ -79,9 +90,9 @@ func (fq *FunctionQueue) Execute() {
 		fq.runLock.Unlock()
 
 		for fn := range fq.queue {
-			slog.Debug("Before execute", "queue", fq.Name, "queue_count", fq.queueCount)
+			slog.Debug("Before execute", "queue", fq.Name, "queue_count", fq.count())
 			err := fn() // Execute the function call
-			slog.Debug("After execute", "queue", fq.Name, "queue_count", fq.queueCount)
+			slog.Debug("After execute", "queue", fq.Name, "queue_count", fq.count())
 
 			fq.runLock.Lock()
 			fq.queueCount--
