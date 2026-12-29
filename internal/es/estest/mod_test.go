@@ -651,6 +651,10 @@ func (suite *ModTestSuite) TestSimpleNestedPipelineWithOutputClash() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 
 	if pex.Status != "failed" {
 		assert.Fail("Pipeline execution should fail")
@@ -1215,6 +1219,10 @@ func (suite *ModTestSuite) TestForEachEmptyAndNonCollection() {
 	}
 
 	_, pex, _ = getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 
 	if pex.Status != "failed" {
 		assert.Fail("Pipeline should have failed")
@@ -1487,6 +1495,10 @@ func (suite *ModTestSuite) TestErrorRetryWithIf() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 
 	if pex.Status != "failed" {
 		assert.Fail("Pipeline execution not finished")
@@ -1520,6 +1532,10 @@ func (suite *ModTestSuite) TestErrorWithIfMultiStep() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 
 	if pex.Status != "failed" {
 		assert.Fail("Pipeline execution not finished")
@@ -1590,6 +1606,10 @@ func (suite *ModTestSuite) TestErroWithIfNotMatch() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 
 	if pex.Status != "failed" {
 		assert.Fail("Pipeline execution not finished")
@@ -1810,6 +1830,10 @@ func (suite *ModTestSuite) TestTransformLoop() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 
 	if pex.Status != "finished" {
 		assert.Fail("Pipeline execution not finished")
@@ -1836,6 +1860,10 @@ func (suite *ModTestSuite) TestForEachAndForEach() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 
 	if pex.Status != "finished" {
 		assert.Fail("Pipeline execution not finished")
@@ -2032,6 +2060,10 @@ func (suite *ModTestSuite) TestErrorInForEachNestedPipelineOneWorksErrorIgnored(
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 
 	if pex.Status != "finished" {
 		assert.Fail("Pipeline execution not finished")
@@ -2175,6 +2207,10 @@ func (suite *ModTestSuite) TestPipelineWithTransformStep() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 
 	if pex.Status != "finished" {
 		assert.Fail("Pipeline execution not finished")
@@ -2301,6 +2337,10 @@ func (suite *ModTestSuite) TestCredentialReference() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 500*time.Millisecond, 40, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	if err != nil {
 		assert.Fail("Error getting pipeline execution", err)
 		return
@@ -2349,6 +2389,10 @@ func (suite *ModTestSuite) TestCredentialRedactionFromMemoryAndFile() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 500*time.Millisecond, 40, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	if err != nil {
 		assert.Fail("Error getting pipeline execution", err)
 		return
@@ -2399,6 +2443,10 @@ func (suite *ModTestSuite) TestExcludeSHARedaction() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 500*time.Millisecond, 40, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	if err != nil {
 		assert.Fail("Error getting pipeline execution", err)
 		return
@@ -2437,6 +2485,10 @@ func (suite *ModTestSuite) TestCredentialWithOptionalParam() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 100, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	if err != nil {
 		assert.Fail("Error getting pipeline execution", err)
 		return
@@ -2469,6 +2521,10 @@ func (suite *ModTestSuite) TestCredentialWithOptionalParam() {
 	}
 
 	_, pex, _ = getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	if err != nil {
 		assert.Fail("Error getting pipeline execution", err)
 		return
@@ -2500,6 +2556,10 @@ func (suite *ModTestSuite) TestCredentialWithOptionalParam() {
 	}
 
 	_, pex, _ = getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	if err != nil {
 		assert.Fail("Error getting pipeline execution", err)
 		return
@@ -2517,6 +2577,10 @@ func (suite *ModTestSuite) TestCredentialWithOptionalParam() {
 	}
 
 	_, pex, _ = getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	if err != nil {
 		assert.Fail("Error getting pipeline execution", err)
 		return
@@ -2534,6 +2598,10 @@ func (suite *ModTestSuite) TestCredentialWithOptionalParam() {
 	}
 
 	_, pex, _ = getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	if err != nil {
 		assert.Fail("Error getting pipeline execution", err)
 		return
@@ -2559,6 +2627,10 @@ func (suite *ModTestSuite) TestMultipleCredential() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 500*time.Millisecond, 40, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	if err != nil {
 		assert.Fail("Error getting pipeline execution", err)
 		return
@@ -3158,6 +3230,10 @@ func (suite *ModTestSuite) TestBadHttpNotIgnored() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 500*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("failed", pex.Status)
 	assert.NotNil(pex.Errors)
 	assert.Equal(1, len(pex.Errors))
@@ -3183,6 +3259,10 @@ func (suite *ModTestSuite) TestInaccessibleFail() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 500*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("failed", pex.Status)
 	assert.NotNil(pex.Errors)
 	assert.Equal(1, len(pex.Errors))
@@ -3217,6 +3297,10 @@ func (suite *ModTestSuite) TestInaccessibleOk() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 500*time.Millisecond, 40, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("finished", pex.Status)
 	assert.Equal(0, len(pex.Errors))
 
@@ -3246,6 +3330,10 @@ func (suite *ModTestSuite) TestNestedPipelineParamMismatched() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("failed", pex.Status)
 	assert.Equal(1, len(pex.Errors))
 	assert.Equal("unknown parameter specified 'invalid_param'", pex.Errors[0].Error.Detail)
@@ -3264,6 +3352,10 @@ func (suite *ModTestSuite) TestPipelineOutputShouldNotBeCalculatedOnError() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("failed", pex.Status)
 	assert.Equal(1, len(pex.Errors))
 	assert.Equal(404, pex.Errors[0].Error.Status)
@@ -3283,6 +3375,10 @@ func (suite *ModTestSuite) TestPipelineIgnoredErrorOutputShouldBeCalculated() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("finished", pex.Status)
 	assert.Equal(0, len(pex.Errors))
 	assert.Equal("should be calculated", pex.PipelineOutput["val"])
@@ -3308,6 +3404,10 @@ func (suite *ModTestSuite) TestPipelineFailedOutputCalculation() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("failed", pex.Status)
 	assert.Equal(2, len(pex.Errors))
 	assert.Equal("echo that works", pex.PipelineOutput["val_ok"])
@@ -3328,6 +3428,10 @@ func (suite *ModTestSuite) TestNestedPipelineWithEmptyOutput() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("ok", pex.PipelineOutput["val"].(map[string]interface{})["call_child"])
 }
 
@@ -3345,6 +3449,10 @@ func (suite *ModTestSuite) TestStepOutputShouldNotCalculateIfError() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("failed", pex.Status)
 	assert.Equal(1, len(pex.StepStatus["http.bad"]["0"].StepExecutions))
 
@@ -3367,6 +3475,10 @@ func (suite *ModTestSuite) TestStepOutputCalculateIfErrorBecauseErrorIsIgnored()
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("finished", pex.Status)
 	assert.Equal(1, len(pex.StepStatus["http.bad"]["0"].StepExecutions))
 
@@ -3395,6 +3507,10 @@ func (suite *ModTestSuite) TestErrorWithThrowInvalidMessage() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("failed", pex.Status)
 	assert.Equal(1, len(pex.Errors))
 	assert.Equal("404 Not Found", pex.Errors[0].Error.Detail)
@@ -3413,6 +3529,10 @@ func (suite *ModTestSuite) TestEmptySlice() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("finished", pex.Status)
 	assert.Equal(0, len(pex.Errors))
 	valOutput, ok := pex.PipelineOutput["val"].([]interface{})
@@ -3450,6 +3570,10 @@ func (suite *ModTestSuite) TestRedact() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 100, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("finished", pex.Status)
 	assert.Equal(0, len(pex.Errors))
 	assert.Equal("this should not be redacted: 9d9bdaa9-fa12-436b-bce8-9e783695b3ff", pex.PipelineOutput["val"])
@@ -3468,6 +3592,10 @@ func (suite *ModTestSuite) TestEmptyArrayResponseFromHttpServer() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 50*time.Millisecond, 100, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	if pex == nil {
 		assert.Fail("Pipeline execution not found")
 		return
@@ -3500,6 +3628,10 @@ func (suite *ModTestSuite) TestReferToArguments() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("finished", pex.Status)
 	assert.Equal(0, len(pex.Errors))
 
@@ -3521,6 +3653,10 @@ func (suite *ModTestSuite) TestSimpleErrorIgnoredMultiSteps() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("finished", pex.Status)
 	assert.Equal(0, len(pex.Errors))
 
@@ -3547,6 +3683,10 @@ func (suite *ModTestSuite) TestErrorRetryFailedCalculatingOutputBlock() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("failed", pex.Status)
 	assert.Equal(1, len(pex.Errors))
 
@@ -3571,6 +3711,10 @@ func (suite *ModTestSuite) TestErrorRetryFailedCalculatingOutputBlockIgnoredErro
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("failed", pex.Status)
 	assert.Equal(1, len(pex.Errors))
 
@@ -3600,6 +3744,10 @@ func (suite *ModTestSuite) TestErrorWithThrowFailingToCalculateThrow() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("failed", pex.Status)
 
 	// There are 2 errors, the error from the step primitive (HTTP 404) and the error calculating the throw block
@@ -3621,6 +3769,10 @@ func (suite *ModTestSuite) TestErrorWithThrowDoesNotIgnore() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("failed", pex.Status)
 
 	assert.Equal(1, len(pex.Errors))
@@ -3640,6 +3792,10 @@ func (suite *ModTestSuite) TestErrorWithThrowDoesNotRetry() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("failed", pex.Status)
 
 	assert.Equal(1, len(pex.Errors))
@@ -3663,6 +3819,10 @@ func (suite *ModTestSuite) TestLoopBlockEvaluationError() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("failed", pex.Status)
 
 	assert.Equal(1, len(pex.Errors))
@@ -3686,6 +3846,10 @@ func (suite *ModTestSuite) TestErrorRetryEvaluationBlock() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("failed", pex.Status)
 
 	assert.Equal(2, len(pex.Errors), "there should be 2 errors. The first error is the HTTP 404 error and the second error is the error trying to render the retry block")
@@ -3709,6 +3873,10 @@ func (suite *ModTestSuite) TestSimpleErrorIgnoredWithIfDoesNotMatch() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("failed", pex.Status)
 
 	assert.Equal(1, len(pex.Errors), "1 error no retry, error ignore = true directive is ignored because the if statement does not match")
@@ -3732,6 +3900,10 @@ func (suite *ModTestSuite) TestSimpleErrorIgnoredWithIfMatches() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("finished", pex.Status)
 
 	assert.Equal(0, len(pex.Errors), "no error in pipeline, error in step is ignored")
@@ -3752,6 +3924,10 @@ func (suite *ModTestSuite) TestTier3PipelinesNotRunnableDirectly() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("failed", pex.Status)
 	assert.Equal(1, len(pex.Errors))
 	assert.Contains(pex.Errors[0].Error.Error(), "definition not found: mod_depend_b.pipeline.echo_from_depend_b")
@@ -3771,6 +3947,10 @@ func (suite *ModTestSuite) TestLoopWithResultArguments() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("finished", pex.Status)
 
 	// There should be 3 step executions
@@ -3791,6 +3971,10 @@ func (suite *ModTestSuite) TestSqliteQuery() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("finished", pex.Status)
 
 	// There should be 3 step executions
@@ -3814,6 +3998,10 @@ func (suite *ModTestSuite) TestSqliteQueryPathAlternateB() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("finished", pex.Status)
 
 	// There should be 3 step executions
@@ -3837,6 +4025,10 @@ func (suite *ModTestSuite) TestSqliteQueryPathAlternateC() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("finished", pex.Status)
 
 	// There should be 3 step executions
@@ -3860,6 +4052,10 @@ func (suite *ModTestSuite) TestSqliteQueryWithParam() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("finished", pex.Status)
 
 	// There should be 3 step executions
@@ -3882,6 +4078,10 @@ func (suite *ModTestSuite) TestSqliteQueryWithParam2() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("finished", pex.Status)
 
 	// There should be 3 step executions
@@ -3907,6 +4107,10 @@ func (suite *ModTestSuite) TestSqliteQueryWithParam2b() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("finished", pex.Status)
 
 	// There should be 3 step executions
@@ -3930,6 +4134,10 @@ func (suite *ModTestSuite) TestDuckDBQuery() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("finished", pex.Status)
 
 	// There should be 3 step executions
@@ -3953,6 +4161,10 @@ func (suite *ModTestSuite) TestSqliteQueryTimeout() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("failed", pex.Status)
 	assert.Equal(1, len(pex.Errors))
 	assert.Contains(pex.Errors[0].Error.Error(), "Timeout: Query execution exceeded timeout")
@@ -3972,6 +4184,10 @@ func (suite *ModTestSuite) TestPipelineStepLoopWithArgs() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("finished", pex.Status)
 	assert.Equal(4, len(pex.StepStatus["pipeline.repeat_pipeline_loop_test"]["0"].StepExecutions))
 
@@ -4006,6 +4222,10 @@ func (suite *ModTestSuite) TestPipelineStepLoopWithArgsLiteral() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("finished", pex.Status)
 	assert.Equal(4, len(pex.StepStatus["pipeline.repeat_pipeline_loop_test"]["0"].StepExecutions))
 
@@ -4038,6 +4258,10 @@ func (suite *ModTestSuite) TestInputWithNoOptionsButtonType() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("failed", pex.Status)
 	assert.Equal(1, len(pex.Errors))
 	assert.Contains(pex.Errors[0].Error.Error(), "Input type 'button' requires options, no options were defined")
@@ -4054,6 +4278,10 @@ func (suite *ModTestSuite) TestInputWithNoOptionsTextType() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "started")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	// assert.Equal("started", pex.Status)
 	var states = []string{"started", "finished"}
 	assert.Contains(states, pex.Status)
@@ -4070,6 +4298,10 @@ func (suite *ModTestSuite) TestInputWithSlackNotifierNoChannelToken() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("failed", pex.Status)
 	assert.Equal(1, len(pex.Errors))
 	assert.Contains(pex.Errors[0].Error.Error(), "slack notifications require a channel when using token auth, channel was not set")
@@ -4086,6 +4318,10 @@ func (suite *ModTestSuite) XTestInputWithSlackNotifierNoChannelWebhook() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("failed", pex.Status)
 	assert.Equal(0, len(pex.Errors))
 	// assert.Equal(1, len(pex.Errors))
@@ -4102,6 +4338,10 @@ func (suite *ModTestSuite) TestInputWithEmailNotifierNoRecipients() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("failed", pex.Status)
 	assert.Equal(1, len(pex.Errors))
 	assert.Contains(pex.Errors[0].Error.Error(), "email notifications require recipients; one of 'to', 'cc' or 'bcc' need to be set")
@@ -4117,6 +4357,10 @@ func (suite *ModTestSuite) TestMessageStepWithThrow() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 40*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("failed", pex.Status)
 	assert.Equal(1, len(pex.Errors))
 	assert.Contains(pex.Errors[0].Error.Error(), "throw here")
@@ -4134,6 +4378,10 @@ func (suite *ModTestSuite) TestMessageStepBadSlack() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("failed", pex.Status)
 	assert.Equal(1, len(pex.Errors))
 	// assert.Equal(1, len(pex.Errors))
@@ -4150,6 +4398,10 @@ func (suite *ModTestSuite) TestMessageStepBadSlackIgnored() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("finished", pex.Status)
 	assert.Equal(0, len(pex.Errors))
 	// pipeline finished successfully but the step failed
@@ -4166,6 +4418,10 @@ func (suite *ModTestSuite) TestNestedModChildPipeline() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("finished", pex.Status)
 	assert.Equal(0, len(pex.Errors))
 	assert.Equal("echo b v1.0.0", pex.PipelineOutput["out"].(map[string]interface{})["output"].(map[string]any)["val"].(map[string]any)["value"].(string))
@@ -4181,6 +4437,10 @@ func (suite *ModTestSuite) TestNestedModChildPipeline2() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("finished", pex.Status)
 	assert.Equal(0, len(pex.Errors))
 	assert.Equal("echo b v2.0.0", pex.PipelineOutput["out"].(map[string]interface{})["output"].(map[string]any)["val"].(map[string]any)["value"].(string))
@@ -4196,6 +4456,10 @@ func (suite *ModTestSuite) TestNestedModChildPipelinePassReference() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, pipelineCmd.Event, pipelineCmd.PipelineExecutionID, 100*time.Millisecond, 40, "finished")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 	assert.Equal("finished", pex.Status)
 	assert.Equal(0, len(pex.Errors))
 	assert.Equal("echo from x v1.0.0", pex.PipelineOutput["out"].(string))
