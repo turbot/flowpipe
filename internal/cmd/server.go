@@ -32,7 +32,7 @@ func serverCmd() *cobra.Command {
 		OnCmd(cmd).
 		AddIntFlag(constants.ArgPort, localconstants.DefaultServerPort, "Server port.").
 		AddStringFlag(constants.ArgListen, localconstants.DefaultListen, "Accept connections from: local (localhost only) or network (all interfaces / IP addresses)").
-		AddStringFlag(localconstants.ArgAllowedHosts, "", "Host names of the server besides localhost, e.g. the domain of a proxy (comma separated, .example.com also matches subdomains)").
+		AddStringFlag(localconstants.ArgAllowedHosts, "", "With --listen local, host names to accept besides localhost, e.g. the domain of a proxy (comma separated, .example.com also matches subdomains)").
 		AddStringFlag(constants.ArgBaseUrl, localconstants.DefaultFlowpipeHost, "Base URL for the webhook triggers and http input ("+localconstants.DefaultFlowpipeHost+").").
 		AddBoolFlag(constants.ArgWatch, true, "Watch mod files for changes when running Flowpipe server").
 		AddBoolFlag(constants.ArgVerbose, false, "Enable verbose output")

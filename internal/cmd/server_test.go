@@ -2,6 +2,8 @@ package cmd
 
 import (
 	"context"
+	"os"
+	"strings"
 	"testing"
 
 	"github.com/spf13/cobra"
@@ -45,6 +47,13 @@ func TestServerCmdEnvironment(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			viper.Reset()
 			t.Cleanup(viper.Reset)
+			// remove the FLOWPIPE_ variables of the machine that runs the test; Setenv puts them back at the end
+			for _, entry := range os.Environ() {
+				if key, _, _ := strings.Cut(entry, "="); strings.HasPrefix(key, "FLOWPIPE_") {
+					t.Setenv(key, "")
+					os.Unsetenv(key)
+				}
+			}
 			t.Setenv("FLOWPIPE_INSTALL_DIR", t.TempDir())
 			t.Setenv("FLOWPIPE_UPDATE_CHECK", "false")
 			for key, value := range test.env {
