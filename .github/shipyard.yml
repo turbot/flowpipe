@@ -39,6 +39,9 @@ notShipped:
   - .github/
   - internal/es/estest/
   - internal/tests/
+  # Databases and scripts only the tests read.
+  - internal/primitive/database_files/
+  - internal/store/clean_test_files/
   - "**/*_test.go"
   - ui/input_parcel/
   - .golangci.yaml
