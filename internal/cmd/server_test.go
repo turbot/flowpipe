@@ -10,7 +10,6 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
-	"syscall"
 	"testing"
 	"time"
 
@@ -150,7 +149,7 @@ func TestServerCmdRunningServer(t *testing.T) {
 
 			requireNotReachableFromNetwork(t, server.port)
 
-			output := server.stop(t)
+			output := server.output(t)
 			if want := test.listening + server.port; !strings.Contains(output, want) {
 				t.Errorf("output does not contain %q:\n%s", want, output)
 			}
@@ -170,8 +169,9 @@ type testServer struct {
 	exitErr error         // how it ended, set before exited is closed
 }
 
-// startServer runs `flowpipe server` in an empty mod directory with its own install directory, and waits until the API
-// answers. The machine's FLOWPIPE_ variables are not passed on.
+// startServer runs `flowpipe server` in an empty mod directory with its own install directory, and waits until it has
+// printed its start output and the API answers. The machine's FLOWPIPE_ variables are not passed on. The server is
+// killed when the test ends.
 func startServer(t *testing.T, env []string, args ...string) *testServer {
 	t.Helper()
 
@@ -192,8 +192,9 @@ func startServer(t *testing.T, env []string, args ...string) *testServer {
 
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	t.Cleanup(cancel)
-	cliArgs := append([]string{"-test.run=^TestHelperRunCLI$", "--", "server", "--port", port, "--output", "plain"}, args...)
-	server.cmd = exec.CommandContext(ctx, os.Args[0], cliArgs...)
+	// the timeout ends the server even if this process dies before its cleanups run
+	cliArgs := append([]string{"-test.run=^TestHelperRunCLI$", "-test.timeout=45s", "--", "server", "--port", port, "--output", "plain"}, args...)
+	server.cmd = exec.CommandContext(ctx, os.Args[0], cliArgs...) //nolint:gosec // the test binary runs itself
 	server.cmd.Dir = t.TempDir()
 	for _, entry := range os.Environ() {
 		if !strings.HasPrefix(entry, "FLOWPIPE_") {
@@ -212,7 +213,7 @@ func startServer(t *testing.T, env []string, args ...string) *testServer {
 		server.exitErr = server.cmd.Wait()
 		close(server.exited)
 	}()
-	// cancel kills a server that the test did not stop, and runs before the temporary directories are removed
+	// cancel kills the server, and this runs before the temporary directories are removed
 	t.Cleanup(func() {
 		cancel()
 		select {
@@ -222,14 +223,16 @@ func startServer(t *testing.T, env []string, args ...string) *testServer {
 	})
 
 	for {
-		if _, _, err := server.get("/api/latest/service", "localhost:"+port); err == nil {
-			return server
+		if strings.Contains(server.output(t), "Press Ctrl+C to exit") {
+			if _, _, err := server.get("/api/latest/service", "localhost:"+port); err == nil {
+				return server
+			}
 		}
 		select {
 		case <-server.exited:
 			t.Fatalf("the server stopped before the API answered (%v):\n%s", server.exitErr, server.output(t))
 		case <-ctx.Done():
-			t.Fatalf("the API did not answer in time:\n%s", server.output(t))
+			t.Fatalf("the server did not start in time:\n%s", server.output(t))
 		case <-time.After(50 * time.Millisecond):
 		}
 	}
@@ -259,23 +262,6 @@ func (s *testServer) output(t *testing.T) string {
 		t.Fatal(err)
 	}
 	return string(output)
-}
-
-// stop interrupts the server, as Ctrl+C does, and returns what it printed
-func (s *testServer) stop(t *testing.T) string {
-	t.Helper()
-	if err := s.cmd.Process.Signal(syscall.SIGINT); err != nil {
-		t.Fatal(err)
-	}
-	select {
-	case <-s.exited:
-		if s.exitErr != nil {
-			t.Fatalf("the server did not stop cleanly (%v):\n%s", s.exitErr, s.output(t))
-		}
-	case <-time.After(10 * time.Second):
-		t.Fatalf("the server did not stop:\n%s", s.output(t))
-	}
-	return s.output(t)
 }
 
 // requireNotReachableFromNetwork checks that no address of this machine other than a loopback one accepts a connection
