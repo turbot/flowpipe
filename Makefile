@@ -53,6 +53,13 @@ test2:
 	go clean -testcache
 	go test ./internal/tests/... -timeout 240s -v
 
+# The release candidate's tests (build.test in .github/shipyard.yml), on a runner with no database or mail server: it leaves out
+# internal/primitive and internal/trigger, which need them. `make test` runs those on the release PR (test-pr.yml).
+.PHONY: candidate-test
+candidate-test:
+	RUN_MODE=TEST_ES go test -count=1 $$(go list ./... | grep -v /internal/es/estest | grep -v /internal/tests | grep -v '/internal/primitive$$' | grep -v '/internal/trigger$$') -timeout 60s
+	go test -count=1 ./internal/tests/... -timeout 240s
+
 .PHONY: integration-test
 integration-test:
 	go clean -testcache
@@ -75,22 +82,3 @@ release-dry-run:
 		-w /go/src/flowpipe \
 		ghcr.io/goreleaser/goreleaser-cross:${GOLANG_CROSS_VERSION} \
 		--clean --skip=validate --skip=publish --snapshot
-
-
-.PHONY: release
-release:
-	@if [ ! -f ".release-env" ]; then \
-		echo ".release-env is required for release";\
-		exit 1;\
-	fi
-	docker run \
-		--rm \
-		-e CGO_ENABLED=1 \
-		--env-file .release-env \
-		-v /var/run/docker.sock:/var/run/docker.sock \
-		-v `pwd`:/go/src/flowpipe \
-		-v `pwd`/../pipe-fittings:/go/src/pipe-fittings \
-		-v `pwd`/../flowpipe-sdk-go:/go/src/flowpipe-sdk-go \
-		-w /go/src/flowpipe \
-		ghcr.io/goreleaser/goreleaser-cross:${GOLANG_CROSS_VERSION} \
-		release --clean
