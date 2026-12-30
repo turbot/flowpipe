@@ -13,10 +13,10 @@ func WithServerConfig(addr string, port int, allowedHosts []string) ManagerOptio
 	return func(m *Manager) {
 
 		// map addr values as follows:
-		//		"local" -> "localhost"
+		//		"local", or not set -> "localhost"
 		//      "network" -> "" , i.e. listen on all addresses
 		switch addr {
-		case "local", "localhost":
+		case "local", "localhost", "":
 			// listen on local host
 			m.HTTPAddress = "localhost"
 		case "network":

@@ -41,7 +41,7 @@ func allowedHostMiddleware(allowedHosts []string) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		host := hostname(c.Request.Host)
 		// a request with no Host is not from a browser
-		if host == "" || IsLoopbackAddress(host) || isAllowedHost(host, allowedHosts) {
+		if host == "" || isLoopbackAddress(host) || isAllowedHost(host, allowedHosts) {
 			c.Next()
 			return
 		}
@@ -50,13 +50,16 @@ func allowedHostMiddleware(allowedHosts []string) gin.HandlerFunc {
 	}
 }
 
-// listensOnLoopbackOnly reports whether the server listens on this machine only, such as with --listen local
-func (api *APIService) listensOnLoopbackOnly() bool {
-	return IsLoopbackAddress(api.HTTPAddress)
+// ListensOnLoopbackOnly reports whether a server with this HTTPAddress listens on this machine only, such as with
+// --listen local. It resolves the address as net.Listen does, so that every way to write a loopback address counts:
+// [::1], Localhost or a name in the hosts file.
+func ListensOnLoopbackOnly(httpAddress string) bool {
+	addr, err := net.ResolveTCPAddr("tcp", httpAddress+":0")
+	return err == nil && addr.IP.IsLoopback()
 }
 
-// IsLoopbackAddress reports whether a host name or IP address refers to this machine only: localhost or a loopback IP
-func IsLoopbackAddress(host string) bool {
+// isLoopbackAddress reports whether a host name or IP address refers to this machine only: localhost or a loopback IP
+func isLoopbackAddress(host string) bool {
 	if host == "localhost" {
 		return true
 	}

@@ -9,6 +9,7 @@ func TestWithServerConfig(t *testing.T) {
 	tests := map[string]string{
 		"local":     "localhost",
 		"localhost": "localhost",
+		"":          "localhost",
 		"network":   "",
 		"127.0.0.1": "127.0.0.1",
 		"10.0.0.5":  "10.0.0.5",

@@ -153,6 +153,9 @@ func (api *APIService) newRouter() *gin.Engine {
 
 	router.Use(middleware.Serve("/form", middleware.LocalFile("./", true, "index.html", contentFS)))
 
+	// Set the security headers before the middleware that can reject a request, so that a rejection has them too
+	router.Use(middleware.SecurityMiddleware(api.ctx))
+
 	// Limit the size of POST requests
 	// There doesn't seem a way to set the request size per path, but for now we have
 	// no requirement for different limits on different paths. So just set one limit
@@ -178,8 +181,6 @@ func (api *APIService) newRouter() *gin.Engine {
 	apiLimiter.SetBurst(viper.GetInt("web.rate.burst"))
 	router.Use(middleware.LimitHandler(apiLimiter))
 
-	router.Use(middleware.SecurityMiddleware(api.ctx))
-
 	// Group copies the handlers of its parent when it is created, so every router.Use call must come before this line
 	apiPrefixGroup := router.Group(common.APIPrefix())
 	apiPrefixGroup.Use(common.ValidateAPIVersion)
@@ -191,10 +192,10 @@ func (api *APIService) newRouter() *gin.Engine {
 	api.FormRegisterAPI(apiPrefixGroup)
 	api.IntegrationCallbackRegisterAPI(apiPrefixGroup)
 
-	// Control routes: only this machine can call them. Group copies the handlers of apiPrefixGroup when it is
-	// created, so create it after the last apiPrefixGroup.Use call.
+	// Control routes: they have no authentication, so guard them from web pages. Group copies the handlers of
+	// apiPrefixGroup when it is created, so create it after the last apiPrefixGroup.Use call.
 	var controlGuards []gin.HandlerFunc
-	if api.listensOnLoopbackOnly() {
+	if ListensOnLoopbackOnly(api.HTTPAddress) {
 		controlGuards = append(controlGuards, allowedHostMiddleware(api.allowedHosts))
 	}
 	controlGuards = append(controlGuards, crossOriginMiddleware())

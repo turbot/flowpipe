@@ -26,7 +26,7 @@ const (
 )
 
 // publicRoutes are the routes that anyone who can reach the server can call. The webhook, form, Slack and Teams
-// routes check the hash in their URL. Every other route is a control route, which only this machine can call.
+// routes check the hash in their URL. Every other route is a control route, which has a guard.
 var publicRoutes = map[string]bool{
 	"GET /api/:api_version/service":                        true,
 	"GET /api/:api_version/hook/:hook/:hash":               true,
@@ -99,6 +99,15 @@ func requireOriginRejected(t *testing.T, w *httptest.ResponseRecorder) {
 	t.Helper()
 	if w.Code != http.StatusForbidden || !strings.Contains(w.Body.String(), originGuardMessage) {
 		t.Fatalf("expected the cross-origin guard to reject the request with status 403, got status %d and body %q", w.Code, w.Body.String())
+	}
+}
+
+func requireSecurityHeaders(t *testing.T, w *httptest.ResponseRecorder) {
+	t.Helper()
+	for name, want := range map[string]string{"X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN"} {
+		if got := w.Header().Get(name); got != want {
+			t.Errorf("status %d: %s = %q, want %q", w.Code, name, got, want)
+		}
 	}
 }
 
@@ -184,7 +193,7 @@ func TestRouter_HostGuardByListenAddress(t *testing.T) {
 		{"localhost, subdomain of an allowed domain", "localhost", []string{".example.com"}, "flowpipe.example.com", false},
 		{"localhost, host that is not allowed", "localhost", []string{".example.com"}, forgedHost, true},
 		{"loopback IP, forged host", "127.0.0.1", nil, forgedHost, true},
-		{"IPv6 loopback, forged host", "::1", nil, forgedHost, true},
+		{"IPv6 loopback, forged host", "[::1]", nil, forgedHost, true},
 		{"all addresses, forged host", "", nil, forgedHost, false},
 		{"LAN IP, forged host", "10.0.0.5", nil, forgedHost, false},
 	}
@@ -295,13 +304,7 @@ func setViper(t *testing.T, key string, value any) {
 func TestRouter_SecurityHeadersOnEveryRoute(t *testing.T) {
 	router := newTestRouter(t, "localhost")
 	for _, path := range []string{"/api/latest/variable", "/api/latest/service", "/api/latest/hook/x/y"} {
-		w := send(router, http.MethodGet, path, localHost, nil)
-		if got := w.Header().Get("X-Content-Type-Options"); got != "nosniff" {
-			t.Errorf("%s: X-Content-Type-Options = %q, want nosniff", path, got)
-		}
-		if got := w.Header().Get("X-Frame-Options"); got != "SAMEORIGIN" {
-			t.Errorf("%s: X-Frame-Options = %q, want SAMEORIGIN", path, got)
-		}
+		requireSecurityHeaders(t, send(router, http.MethodGet, path, localHost, nil))
 	}
 }
 
@@ -317,6 +320,7 @@ func TestRouter_SizeLimitOnControlRoute(t *testing.T) {
 	if w.Code != http.StatusRequestEntityTooLarge {
 		t.Fatalf("expected status 413, got status %d and body %q", w.Code, w.Body.String())
 	}
+	requireSecurityHeaders(t, w)
 }
 
 func TestRouter_RateLimitOnEveryRoute(t *testing.T) {
@@ -339,6 +343,8 @@ func TestRouter_RateLimitOnEveryRoute(t *testing.T) {
 	}
 	if w := send(router, http.MethodGet, "/api/latest/variable", localHost, nil); w.Code != http.StatusTooManyRequests {
 		t.Errorf("a control route after the burst: expected status 429, got status %d", w.Code)
+	} else {
+		requireSecurityHeaders(t, w)
 	}
 }
 

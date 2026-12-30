@@ -593,7 +593,7 @@ func (m *Manager) renderServerStartOutput() {
 	}
 	outputs = append(outputs, types.NewServerOutputStatusChange(startTime, "Started", app_specific.AppVersion.String()))
 	outputs = append(outputs, types.NewServerOutputStatusChangeWithAdditional(startTime, "Listening", m.HTTPAddress, m.HTTPPort))
-	if !api.IsLoopbackAddress(m.HTTPAddress) {
+	if !api.ListensOnLoopbackOnly(m.HTTPAddress) {
 		outputs = append(outputs, types.NewServerOutput(startTime, "flowpipe", networkListenWarning(m.HTTPPort)))
 	}
 	if m.RootMod != nil {

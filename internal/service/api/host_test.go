@@ -86,8 +86,8 @@ func TestIsLoopbackAddress(t *testing.T) {
 		"evil.example":      false,
 	}
 	for host, want := range tests {
-		if got := IsLoopbackAddress(host); got != want {
-			t.Errorf("IsLoopbackAddress(%q) = %v, want %v", host, got, want)
+		if got := isLoopbackAddress(host); got != want {
+			t.Errorf("isLoopbackAddress(%q) = %v, want %v", host, got, want)
 		}
 	}
 }
@@ -95,16 +95,17 @@ func TestIsLoopbackAddress(t *testing.T) {
 func TestListensOnLoopbackOnly(t *testing.T) {
 	tests := map[string]bool{
 		"localhost": true,
+		"Localhost": true,
 		"127.0.0.1": true,
-		"::1":       true,
+		"[::1]":     true,
 		"":          false,
 		"0.0.0.0":   false,
+		"[::]":      false,
 		"10.0.0.5":  false,
 	}
 	for address, want := range tests {
-		api := &APIService{HTTPAddress: address}
-		if got := api.listensOnLoopbackOnly(); got != want {
-			t.Errorf("listensOnLoopbackOnly() with HTTPAddress %q = %v, want %v", address, got, want)
+		if got := ListensOnLoopbackOnly(address); got != want {
+			t.Errorf("ListensOnLoopbackOnly(%q) = %v, want %v", address, got, want)
 		}
 	}
 }
