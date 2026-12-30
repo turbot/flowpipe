@@ -43,9 +43,9 @@ notShipped:
   - ui/input_parcel/
   - .golangci.yaml
   - .gitattributes
-  - .gitignore
+  - "**/.gitignore"
   - .gitleaksignore
-  - README.md
+  - "**/README.md"
   - scripts/generate-open-api.sh
   - scripts/linux_container_info.sh
   - scripts/mockserver/
