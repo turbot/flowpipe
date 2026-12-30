@@ -1,0 +1,54 @@
+# How Shipyard releases Flowpipe (https://github.com/turbot/shipyard-workflows). It is a Go CLI: merging the approved release
+# PR builds it, tags it with its files as the GitHub Release, then writes the Homebrew formula and the flowpipe.io changelog
+# page, merges main back into develop and runs the post-release test (.github/workflows/test-shipped.yml).
+kind: go-cli
+product: Flowpipe
+cadence: weekly
+
+# A cgo build (sqlite). One goreleaser-cross image builds all four targets from .goreleaser.yml, the file name Shipyard reads.
+build:
+  cgo: true
+  image: ghcr.io/goreleaser/goreleaser-cross:v1.23.2
+  # The form UI, built into the files the binary embeds, before the tests and the build.
+  make: build-ui
+  # The release candidate's Go tests. The ones that need database and mail servers run in test-pr.yml.
+  test: candidate-test
+
+# The tap, the formula's name and the license are the defaults (turbot/homebrew-tap, flowpipe, the repo's own).
+homebrew:
+  desc: Flowpipe is a cloud scripting engine. Automation and workflow to connect your clouds to the people, systems and data that matters.
+  homepage: https://flowpipe.io/
+  versioned: true
+
+ask:
+  channel: "#flowpipe"
+
+announce:
+  page:
+    repo: turbot/flowpipe.io
+    path: content/changelog/flowpipe-cli-v{dashed}.md
+    frontMatter:
+      title: "{title}"
+      publishedAt: "{date}"
+      permalink: flowpipe-cli-v{dashed}
+      tags: cli
+
+notShipped:
+  - .claude/
+  - .devcontainer/
+  - .github/
+  - internal/es/estest/
+  - internal/tests/
+  - "**/*_test.go"
+  - ui/input_parcel/
+  - .golangci.yaml
+  - .gitattributes
+  - .gitignore
+  - .gitleaksignore
+  - README.md
+  - scripts/generate-open-api.sh
+  - scripts/linux_container_info.sh
+  - scripts/mockserver/
+  - scripts/prepare_*.sh
+  - scripts/smoke_test.sh
+  - scripts/test-install.sh

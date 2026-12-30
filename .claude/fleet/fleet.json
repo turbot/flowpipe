@@ -11,6 +11,8 @@
     "yarn"
   ],
   "secrets": {},
+  "releasePr": { "workflow": "shipyard-release.yml", "base": "main", "via": "router", "autoMerge": true },
+  "releasePrep": { "via": "router" },
   "chores": {
     "security-audit": {
       "when": "mon week 3",
