@@ -201,6 +201,12 @@ func (ex *Execution) AddConnectionsToEvalContextWithForEach(evalContext *hcl.Eva
 	if stepDefn != nil && (len(stepDefn.GetConnectionDependsOn()) > 0 || len(newlyDiscoveredConnections) > 0) {
 		addConn = true
 	}
+	// A query step that names no database still needs the mod's, when that is a connection
+	if queryStep, ok := stepDefn.(*resources.PipelineStepQuery); ok && queryStep.UsesModDatabase() {
+		if mod := queryStep.GetPipeline().GetMod(); mod != nil && len(mod.GetConnectionDependsOn()) > 0 {
+			addConn = true
+		}
+	}
 	if !addConn {
 		for _, p := range pipelineDefn.Params {
 			if modconfig.IsCustomType(p.Type) {

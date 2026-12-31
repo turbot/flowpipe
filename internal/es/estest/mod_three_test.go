@@ -410,6 +410,37 @@ func (suite *ModThreeTestSuite) TestExecutionQueryTriggerModDb() {
 
 }
 
+func (suite *ModThreeTestSuite) TestExecutionQueryStepModDb() {
+	assert := assert.New(suite.T())
+
+	err := utils.CopyFile("./test_suite_mod_3/query_source_clean.db", "./test_suite_mod_3/query_source_modified.db")
+	if err != nil {
+		assert.Fail("Error copying test db", err)
+		return
+	}
+
+	executionCmd := event.NewExecutionQueueForPipeline("", "test_suite_mod_3.pipeline.query_mod_database")
+
+	if err := suite.esService.Send(executionCmd); err != nil {
+		assert.Fail(fmt.Sprintf("error sending pipeline command: %v", err))
+		return
+	}
+
+	ex, err := getExAndWait(suite.FlowpipeTestSuite, executionCmd.Event.ExecutionID, 10*time.Millisecond, 50, "finished")
+	if err != nil {
+		assert.Fail(fmt.Sprintf("error getting execution: %v", err))
+		return
+	}
+
+	assert.Equal("finished", ex.Status)
+	for _, pex := range ex.PipelineExecutions {
+		assert.Empty(pex.Errors)
+		rows, ok := pex.PipelineOutput["rows"].([]any)
+		assert.True(ok, "rows output")
+		assert.Len(rows, 6)
+	}
+}
+
 func TestModThreeTestingSuite(t *testing.T) {
 	suite.Run(t, &ModThreeTestSuite{
 		FlowpipeTestSuite: &FlowpipeTestSuite{},
