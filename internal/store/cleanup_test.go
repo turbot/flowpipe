@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
-	putils "github.com/turbot/pipe-fittings/utils"
+	putils "github.com/turbot/pipe-fittings/v2/utils"
 )
 
 func TestCleanupDB(t *testing.T) {

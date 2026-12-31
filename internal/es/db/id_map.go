@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/turbot/pipe-fittings/cache"
+	"github.com/turbot/pipe-fittings/v2/cache"
 )
 
 func MapStepExecutionID(executionID, pipelineExecutionID, stepExecutionID string) string {

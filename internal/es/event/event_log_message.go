@@ -6,7 +6,7 @@ import (
 
 	"github.com/turbot/flowpipe/internal/metrics"
 	"github.com/turbot/flowpipe/internal/util"
-	"github.com/turbot/pipe-fittings/utils"
+	"github.com/turbot/pipe-fittings/v2/utils"
 )
 
 var eventStoreWriteMutexes = make(map[string]*sync.Mutex)

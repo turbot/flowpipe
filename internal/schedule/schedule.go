@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/turbot/pipe-fittings/perr"
-	"github.com/turbot/pipe-fittings/utils"
+	"github.com/turbot/pipe-fittings/v2/perr"
+	"github.com/turbot/pipe-fittings/v2/utils"
 )
 
 func generateHourCron(distributionID string) (int64, error) {

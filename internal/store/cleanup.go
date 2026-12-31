@@ -9,9 +9,9 @@ import (
 
 	"github.com/spf13/viper"
 	"github.com/turbot/flowpipe/internal/filepaths"
-	"github.com/turbot/pipe-fittings/constants"
-	"github.com/turbot/pipe-fittings/perr"
-	putils "github.com/turbot/pipe-fittings/utils"
+	"github.com/turbot/pipe-fittings/v2/constants"
+	"github.com/turbot/pipe-fittings/v2/perr"
+	putils "github.com/turbot/pipe-fittings/v2/utils"
 )
 
 func cleanupFlowpipeDB(currentTime time.Time, offset time.Duration) (int, error) {

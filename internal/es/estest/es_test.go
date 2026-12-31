@@ -20,9 +20,9 @@ import (
 	"github.com/turbot/flowpipe/internal/filepaths"
 	"github.com/turbot/flowpipe/internal/resources"
 	"github.com/turbot/flowpipe/internal/service/manager"
-	"github.com/turbot/pipe-fittings/cache"
-	"github.com/turbot/pipe-fittings/constants"
-	"github.com/turbot/pipe-fittings/error_helpers"
+	"github.com/turbot/pipe-fittings/v2/cache"
+	"github.com/turbot/pipe-fittings/v2/constants"
+	"github.com/turbot/pipe-fittings/v2/error_helpers"
 )
 
 // Define the suite, and absorb the built-in basic suite
@@ -357,6 +357,10 @@ func (suite *EsTestSuite) TestErrorHandlingOnPipelines() {
 	}
 
 	_, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, cmd.Event, cmd.PipelineExecutionID, 100*time.Millisecond, 60, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 
 	// This pipeline: bad_http_not_ignored should not complete because there's a step that it can't start
 	// so in a way it's "not completed" but it has failed, since it will never be able to start that one step
@@ -562,6 +566,10 @@ func (suite *EsTestSuite) XTestBadEmail() {
 	}
 
 	ex, pex, _ := getPipelineExAndWait(suite.FlowpipeTestSuite, cmd.Event, cmd.PipelineExecutionID, 100*time.Millisecond, 50, "failed")
+	if pex == nil {
+		assert.Fail("pipeline execution not found")
+		return
+	}
 
 	if pex.Status != "failed" {
 		assert.Fail("Pipeline should have failed")

@@ -1,9 +1,18 @@
 {
   "warm": "go mod download && cd ui/form && yarn install --immutable",
   "warmProbe": "ui/form/node_modules",
-  "platforms": ["darwin", "linux"],
-  "tools": ["go", "node", "yarn"],
+  "platforms": [
+    "darwin",
+    "linux"
+  ],
+  "tools": [
+    "go",
+    "node",
+    "yarn"
+  ],
   "secrets": {},
+  "releasePr": { "workflow": "shipyard-release.yml", "base": "main", "via": "router", "autoMerge": true },
+  "releasePrep": { "via": "router" },
   "chores": {
     "security-audit": {
       "when": "mon week 3",
@@ -13,7 +22,14 @@
         "credentials and connection resolution (internal/flowpipeconfig, internal/cmdconfig)",
         "mod parsing and templating (internal/parse, internal/templates)",
         "Pipes login and token handling (internal/cmd)"
-      ]
+      ],
+      "off": true
+    },
+    "secret-scan": {
+      "off": true
+    },
+    "dependabot-cant-fix": {
+      "off": true
     }
   }
 }

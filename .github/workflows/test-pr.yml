@@ -1,0 +1,40 @@
+# The PR test: it runs the test workflows, and its last job `test-pr` fails when any of them failed or was cancelled.
+# A test job added here and listed under `needs` of `test-pr` holds the PR through it. A test workflow called from here does
+# not run on `pull_request` itself, so each runs once per PR, a release PR (into main) included. The release record runs this
+# workflow by hand (workflow_dispatch) on a release PR's head.
+name: "test-pr"
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    uses: ./.github/workflows/10-test-lint-test.yaml
+    secrets: inherit
+
+  integration:
+    uses: ./.github/workflows/11-test-integration.yaml
+    secrets: inherit
+
+  test-pr:
+    name: test-pr
+    # Always runs, so a failed or cancelled job reports as `test-pr` failing, not as a skipped (passing) gate.
+    if: ${{ always() }}
+    needs: [lint, integration]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail when a needed job failed or was cancelled
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Needed jobs: $RESULTS"
+          for result in $RESULTS; do
+            case "$result" in
+              success|skipped) ;;
+              *) echo "::error::a needed job ended as $result"; exit 1 ;;
+            esac
+          done

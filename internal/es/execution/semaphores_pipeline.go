@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/turbot/flowpipe/internal/resources"
-	"github.com/turbot/pipe-fittings/cache"
+	"github.com/turbot/pipe-fittings/v2/cache"
 	"golang.org/x/sync/semaphore"
 )
 

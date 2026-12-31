@@ -14,16 +14,16 @@ import (
 	"github.com/moby/go-archive"
 	"github.com/radovskyb/watcher"
 	"github.com/spf13/viper"
-	"github.com/turbot/pipe-fittings/constants"
+	"github.com/turbot/pipe-fittings/v2/constants"
 
 	"github.com/moby/moby/api/types/container"
 	"github.com/moby/moby/api/types/network"
 	"github.com/moby/moby/client"
 	"github.com/turbot/flowpipe/internal/docker"
 	"github.com/turbot/flowpipe/internal/fqueue"
-	"github.com/turbot/pipe-fittings/perr"
+	"github.com/turbot/pipe-fittings/v2/perr"
 
-	putils "github.com/turbot/pipe-fittings/utils"
+	putils "github.com/turbot/pipe-fittings/v2/utils"
 )
 
 type ContainerRunConfig struct {

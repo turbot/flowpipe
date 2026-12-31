@@ -13,7 +13,7 @@ import (
 	"github.com/turbot/flowpipe/internal/service/api/common"
 	"github.com/turbot/flowpipe/internal/types"
 	"github.com/turbot/flowpipe/internal/util"
-	"github.com/turbot/pipe-fittings/perr"
+	"github.com/turbot/pipe-fittings/v2/perr"
 )
 
 type msTeamsResponse struct {
@@ -45,7 +45,7 @@ func (api *APIService) msTeamsPostHandler(c *gin.Context) {
 		api.msTeamsPostHandlerFail(c, e, true, "[Internal] unable to calculate hash: "+e.Error(), nil)
 		return
 	}
-	if hashString != uri.Hash {
+	if !util.HashEqual(hashString, uri.Hash) {
 		e := perr.UnauthorizedWithMessage("invalid hash")
 		api.msTeamsPostHandlerFail(c, e, true, "[Unauthorized] invalid hash", nil)
 		return
@@ -60,7 +60,7 @@ func (api *APIService) msTeamsPostHandler(c *gin.Context) {
 	}
 
 	hSid, err := util.CalculateHashFromGlobalSalt(resp.StepExecutionID)
-	if err != nil || resp.StepExecutionToken == "" || hSid != resp.StepExecutionToken {
+	if err != nil || resp.StepExecutionToken == "" || !util.HashEqual(hSid, resp.StepExecutionToken) {
 		msg := "[Unauthorized] invalid step_execution_token"
 		api.msTeamsPostHandlerFail(c, perr.UnauthorizedWithMessage(msg), false, msg, nil)
 		return

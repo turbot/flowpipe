@@ -12,11 +12,11 @@ import (
 	localconstants "github.com/turbot/flowpipe/internal/constants"
 	"github.com/turbot/flowpipe/internal/fperr"
 	"github.com/turbot/flowpipe/internal/output"
-	serviceConfig "github.com/turbot/flowpipe/internal/service/config"
+	"github.com/turbot/flowpipe/internal/service/api"
 	"github.com/turbot/flowpipe/internal/service/manager"
 	"github.com/turbot/flowpipe/internal/types"
-	"github.com/turbot/pipe-fittings/cmdconfig"
-	"github.com/turbot/pipe-fittings/constants"
+	"github.com/turbot/pipe-fittings/v2/cmdconfig"
+	"github.com/turbot/pipe-fittings/v2/constants"
 )
 
 func serverCmd() *cobra.Command {
@@ -26,17 +26,13 @@ func serverCmd() *cobra.Command {
 		Short: "Run the Flowpipe server, including triggers, integrations, and the API",
 		Long:  `Run the Flowpipe server, including triggers, integrations, and the API.`,
 		Run:   startServerFunc(),
-		PreRunE: func(cmd *cobra.Command, args []string) error {
-
-			serviceConfig.Initialize()
-			return nil
-		},
 	}
 
 	cmdconfig.
 		OnCmd(cmd).
 		AddIntFlag(constants.ArgPort, localconstants.DefaultServerPort, "Server port.").
-		AddStringFlag(constants.ArgListen, localconstants.DefaultListen, "Listen address port.").
+		AddStringFlag(constants.ArgListen, localconstants.DefaultListen, "Accept connections from: local (localhost only) or network (all interfaces / IP addresses)").
+		AddStringFlag(localconstants.ArgAllowedHosts, "", "With --listen local, host names to accept besides localhost, e.g. the domain of a proxy (comma separated, .example.com also matches subdomains)").
 		AddStringFlag(constants.ArgBaseUrl, localconstants.DefaultFlowpipeHost, "Base URL for the webhook triggers and http input ("+localconstants.DefaultFlowpipeHost+").").
 		AddBoolFlag(constants.ArgWatch, true, "Watch mod files for changes when running Flowpipe server").
 		AddBoolFlag(constants.ArgVerbose, false, "Enable verbose output")
@@ -64,10 +60,16 @@ func startServerFunc() func(cmd *cobra.Command, args []string) {
 			os.Exit(constants.ExitCodeInsufficientOrWrongInputs)
 		}
 
+		allowedHosts, err := api.ParseAllowedHosts(viper.GetString(localconstants.ArgAllowedHosts))
+		if err != nil {
+			output.RenderServerOutput(ctx, types.NewServerOutputError(types.NewServerOutputPrefix(time.Now(), "flowpipe"), "unable to start server", err))
+			os.Exit(constants.ExitCodeInsufficientOrWrongInputs)
+		}
+
 		// start manager, passing server config
 		// (this will ensure manager starts API, ES, Scheduling and docker services
 		m, err := manager.NewManager(ctx,
-			manager.WithServerConfig(viper.GetString(constants.ArgListen), viper.GetInt(constants.ArgPort)),
+			manager.WithServerConfig(viper.GetString(constants.ArgListen), viper.GetInt(constants.ArgPort), allowedHosts),
 		).Start()
 		if err != nil {
 			output.RenderServerOutput(ctx, types.NewServerOutputError(types.NewServerOutputPrefix(time.Now(), "flowpipe"), "unable to start server", err))

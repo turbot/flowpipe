@@ -13,8 +13,8 @@ import (
 	"github.com/turbot/flowpipe/internal/flowpipeconfig"
 	fpparse "github.com/turbot/flowpipe/internal/parse"
 	"github.com/turbot/flowpipe/internal/tests/test_init"
-	"github.com/turbot/pipe-fittings/perr"
-	"github.com/turbot/pipe-fittings/workspace"
+	"github.com/turbot/pipe-fittings/v2/perr"
+	"github.com/turbot/pipe-fittings/v2/workspace"
 )
 
 type FlowpipeSimpleInvalidConfigTestSuite struct {

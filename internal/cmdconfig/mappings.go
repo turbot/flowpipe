@@ -1,10 +1,11 @@
 package cmdconfig
 
 import (
+	localconstants "github.com/turbot/flowpipe/internal/constants"
 	serviceconfig "github.com/turbot/flowpipe/internal/service/config"
-	"github.com/turbot/pipe-fittings/app_specific"
-	"github.com/turbot/pipe-fittings/cmdconfig"
-	"github.com/turbot/pipe-fittings/constants"
+	"github.com/turbot/pipe-fittings/v2/app_specific"
+	"github.com/turbot/pipe-fittings/v2/cmdconfig"
+	"github.com/turbot/pipe-fittings/v2/constants"
 )
 
 // global config defaults
@@ -49,6 +50,9 @@ func envMappings() map[string]cmdconfig.EnvMapping {
 		"FLOWPIPE_MAX_CONCURRENCY_CONTAINER": {ConfigVar: []string{constants.ArgMaxConcurrencyContainer}, VarType: cmdconfig.EnvVarTypeInt},
 		"FLOWPIPE_MAX_CONCURRENCY_FUNCTION":  {ConfigVar: []string{constants.ArgMaxConcurrencyFunction}, VarType: cmdconfig.EnvVarTypeInt},
 		"FLOWPIPE_PROCESS_RETENTION":         {ConfigVar: []string{constants.ArgProcessRetention}, VarType: cmdconfig.EnvVarTypeInt},
+		"FLOWPIPE_LISTEN":                    {ConfigVar: []string{constants.ArgListen}, VarType: cmdconfig.EnvVarTypeString},
+		"FLOWPIPE_PORT":                      {ConfigVar: []string{constants.ArgPort}, VarType: cmdconfig.EnvVarTypeInt},
+		"FLOWPIPE_ALLOWED_HOSTS":             {ConfigVar: []string{localconstants.ArgAllowedHosts}, VarType: cmdconfig.EnvVarTypeString},
 		"FLOWPIPE_BASE_URL":                  {ConfigVar: []string{constants.ArgBaseUrl}, VarType: cmdconfig.EnvVarTypeString},
 	}
 }

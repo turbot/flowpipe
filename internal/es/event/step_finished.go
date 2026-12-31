@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	"github.com/turbot/flowpipe/internal/resources"
-	"github.com/turbot/pipe-fittings/perr"
+	"github.com/turbot/pipe-fittings/v2/perr"
 )
 
 // StepFinished event is when a step (any step step has completed). This is an event that will be handled

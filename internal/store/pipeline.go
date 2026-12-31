@@ -6,9 +6,9 @@ import (
 
 	"github.com/mattn/go-sqlite3"
 	"github.com/spf13/viper"
-	"github.com/turbot/pipe-fittings/constants"
-	"github.com/turbot/pipe-fittings/perr"
-	putils "github.com/turbot/pipe-fittings/utils"
+	"github.com/turbot/pipe-fittings/v2/constants"
+	"github.com/turbot/pipe-fittings/v2/perr"
+	putils "github.com/turbot/pipe-fittings/v2/utils"
 )
 
 func StartPipeline(executionId, pipelineName string) error {
