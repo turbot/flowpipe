@@ -11,12 +11,15 @@ import (
 	"net/url"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/slack-go/slack"
 	"github.com/turbot/flowpipe/internal/es/command"
+	"github.com/turbot/flowpipe/internal/es/db"
 	"github.com/turbot/flowpipe/internal/es/event"
 	"github.com/turbot/flowpipe/internal/es/execution"
+	"github.com/turbot/flowpipe/internal/output"
 	"github.com/turbot/flowpipe/internal/resources"
 	"github.com/turbot/flowpipe/internal/service/api/common"
 	"github.com/turbot/flowpipe/internal/types"
@@ -88,6 +91,13 @@ func (api *APIService) slackPostHandler(c *gin.Context) {
 		return
 	}
 
+	if err := verifySlackSignature(uri.ID, c.Request.Header, bodyBytes); err != nil {
+		// slog is off by default, so the refusal also goes to the server's own output
+		output.RenderServerOutput(c.Request.Context(), types.NewServerOutputError(types.NewServerOutputPrefix(time.Now(), "flowpipe"), "refused a reply to "+uri.ID, err))
+		common.AbortWithError(c, err)
+		return
+	}
+
 	resp, err := parseSlackResponse(bodyBytes)
 	if err != nil {
 		common.AbortWithError(c, perr.InternalWithMessage("error parsing body content"))
@@ -136,6 +146,45 @@ func (api *APIService) slackPostHandler(c *gin.Context) {
 		_ = updateSlackMessage(resp.ResponseUrl, replyMsg, nil)
 		return
 	}
+}
+
+// verifySlackSignature checks that Slack signed this request with the integration's signing_secret, no more than five
+// minutes ago. An integration with no signing_secret has nothing to check against, so its replies are accepted.
+//
+// The errors are shown in the server log and in the response. slack-go's own errors are never passed on: the one for a
+// wrong signature contains the right one.
+func verifySlackSignature(integrationName string, header http.Header, body []byte) error {
+	integration, err := db.GetIntegration(integrationName)
+	if err != nil {
+		return perr.UnauthorizedWithMessage("the integration's settings could not be read")
+	}
+	slackIntegration, ok := integration.(*resources.SlackIntegration)
+	if !ok {
+		return perr.UnauthorizedWithMessage("the integration's settings could not be read")
+	}
+	if slackIntegration.SigningSecret == nil {
+		return nil
+	}
+
+	verifier, err := slack.NewSecretsVerifier(header, *slackIntegration.SigningSecret)
+	switch {
+	case errors.Is(err, slack.ErrInvalidConfiguration):
+		return perr.UnauthorizedWithMessage("signing_secret is set but empty")
+	case errors.Is(err, slack.ErrMissingHeaders):
+		return perr.UnauthorizedWithMessage("the request has no Slack signature or timestamp")
+	case errors.Is(err, slack.ErrExpiredTimestamp):
+		return perr.UnauthorizedWithMessage("the request's timestamp is more than five minutes from this server's time")
+	case err != nil:
+		return perr.UnauthorizedWithMessage("the request's Slack signature or timestamp is malformed")
+	}
+
+	if _, err := verifier.Write(body); err != nil {
+		return perr.UnauthorizedWithMessage("the request's Slack signature could not be checked")
+	}
+	if err := verifier.Ensure(); err != nil {
+		return perr.UnauthorizedWithMessage("the request's signature does not match signing_secret, check it is the Signing Secret of the Slack app")
+	}
+	return nil
 }
 
 func parseSlackResponse(bodyBytes []byte) (slackResponse, error) {
