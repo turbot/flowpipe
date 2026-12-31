@@ -1,5 +1,17 @@
 # Flowpipe
 
+## [2.0.0] - 2026-12-31
+
+### Security
+
+- Compiled with Go 1.26.11, which fixes GO-2026-6859, an HTTP/1 server crash in net/http. (#1160)
+- Bump the go_modules group across 1 directory with 2 updates. (#1167)
+- Updates react-router and react-router-dom in the form UI from 7.18.2 to 7.18.3, with upstream security fixes. (#1174)
+- `flowpipe server` now listens on localhost by default and protects its control API from other websites. Removed support for environment variables without the `FLOWPIPE_` prefix, such as `PORT`: use `FLOWPIPE_PORT`. (#1179)
+  - Update needs: To serve other machines, set `--listen network` and use a firewall or proxy.
+- When a Slack integration sets `signing_secret`, Flowpipe now refuses replies to input steps that Slack did not sign with it in the last five minutes. Replies stop working if your `signing_secret` is wrong. (#1184)
+  - Update needs: If you set `signing_secret`, check it is your Slack app's Signing Secret, or remove it.
+
 ## v1.2.4 [2026-11-13]
 
 _Bug fixes_
