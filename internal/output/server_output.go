@@ -4,11 +4,11 @@ import (
 	"context"
 	"os"
 
-	"github.com/turbot/pipe-fittings/printers"
-	"github.com/turbot/pipe-fittings/sanitize"
+	"github.com/turbot/pipe-fittings/v2/printers"
+	"github.com/turbot/pipe-fittings/v2/sanitize"
 
 	"github.com/turbot/flowpipe/internal/types"
-	"github.com/turbot/pipe-fittings/error_helpers"
+	"github.com/turbot/pipe-fittings/v2/error_helpers"
 )
 
 var IsServerMode bool

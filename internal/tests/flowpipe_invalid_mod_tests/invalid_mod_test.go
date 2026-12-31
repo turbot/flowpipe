@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 	"github.com/turbot/flowpipe/internal/tests/test_init"
-	"github.com/turbot/pipe-fittings/workspace"
+	"github.com/turbot/pipe-fittings/v2/workspace"
 	"os"
 	"path"
 	"testing"
@@ -12,7 +12,7 @@ import (
 	"github.com/spf13/viper"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/suite"
-	"github.com/turbot/pipe-fittings/perr"
+	"github.com/turbot/pipe-fittings/v2/perr"
 )
 
 type FlowpipeSimpleInvalidModTestSuite struct {

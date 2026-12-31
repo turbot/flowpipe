@@ -2,23 +2,23 @@ package parse
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/hashicorp/hcl/v2"
 	"github.com/hashicorp/hcl/v2/gohcl"
 	"github.com/hashicorp/hcl/v2/hclsyntax"
 	"github.com/turbot/flowpipe/internal/resources"
-	"github.com/turbot/go-kit/helpers"
-	"github.com/turbot/pipe-fittings/connection"
-	"github.com/turbot/pipe-fittings/constants"
-	"github.com/turbot/pipe-fittings/credential"
-	"github.com/turbot/pipe-fittings/hclhelpers"
-	"github.com/turbot/pipe-fittings/modconfig"
-	"github.com/turbot/pipe-fittings/parse"
-	"github.com/turbot/pipe-fittings/utils"
+	"github.com/turbot/pipe-fittings/v2/connection"
+	"github.com/turbot/pipe-fittings/v2/constants"
+	"github.com/turbot/pipe-fittings/v2/credential"
+	"github.com/turbot/pipe-fittings/v2/hclhelpers"
+	"github.com/turbot/pipe-fittings/v2/modconfig"
+	"github.com/turbot/pipe-fittings/v2/parse"
+	"github.com/turbot/pipe-fittings/v2/utils"
 	"github.com/zclconf/go-cty/cty"
 
-	"github.com/turbot/pipe-fittings/schema"
+	"github.com/turbot/pipe-fittings/v2/schema"
 )
 
 // flowpipe decoder options
@@ -731,7 +731,7 @@ func validatePipelineDependencies(pipelineHcl *resources.Pipeline, credentials m
 		dependsOn := step.GetDependsOn()
 
 		for _, dep := range dependsOn {
-			if !helpers.StringSliceContains(stepRegisters, dep) {
+			if !slices.Contains(stepRegisters, dep) {
 				diags = append(diags, &hcl.Diagnostic{
 					Severity: hcl.DiagError,
 					Summary:  fmt.Sprintf("invalid depends_on '%s', step '%s' does not exist in pipeline %s", dep, dep, pipelineHcl.Name()),
@@ -761,7 +761,7 @@ func validatePipelineDependencies(pipelineHcl *resources.Pipeline, credentials m
 				continue
 			}
 
-			if !helpers.StringSliceContains(credentialRegisters, dep) {
+			if !slices.Contains(credentialRegisters, dep) {
 				diags = append(diags, &hcl.Diagnostic{
 					Severity: hcl.DiagError,
 					Summary:  fmt.Sprintf("invalid depends_on '%s', credential does not exist in pipeline %s", dep, pipelineHcl.Name()),
@@ -791,7 +791,7 @@ func validatePipelineDependencies(pipelineHcl *resources.Pipeline, credentials m
 				continue
 			}
 
-			if !helpers.StringSliceContains(connectionRegisters, dep) {
+			if !slices.Contains(connectionRegisters, dep) {
 				diags = append(diags, &hcl.Diagnostic{
 					Severity: hcl.DiagError,
 					Summary:  fmt.Sprintf("invalid depends_on '%s', connection does not exist in pipeline %s", dep, pipelineHcl.Name()),
@@ -806,7 +806,7 @@ func validatePipelineDependencies(pipelineHcl *resources.Pipeline, credentials m
 		dependsOn := outputConfig.DependsOn
 
 		for _, dep := range dependsOn {
-			if !helpers.StringSliceContains(stepRegisters, dep) {
+			if !slices.Contains(stepRegisters, dep) {
 				diags = append(diags, &hcl.Diagnostic{
 					Severity: hcl.DiagError,
 					Summary:  fmt.Sprintf("invalid depends_on '%s' in output block, '%s' does not exist in pipeline %s", dep, dep, pipelineHcl.Name()),

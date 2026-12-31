@@ -19,17 +19,17 @@ import (
 	"github.com/turbot/flowpipe/internal/resources"
 	"github.com/turbot/flowpipe/internal/store"
 	"github.com/turbot/go-kit/helpers"
-	"github.com/turbot/pipe-fittings/cache"
-	"github.com/turbot/pipe-fittings/connection"
-	pfconstants "github.com/turbot/pipe-fittings/constants"
-	"github.com/turbot/pipe-fittings/credential"
-	"github.com/turbot/pipe-fittings/error_helpers"
-	"github.com/turbot/pipe-fittings/funcs"
-	"github.com/turbot/pipe-fittings/hclhelpers"
-	"github.com/turbot/pipe-fittings/modconfig"
-	"github.com/turbot/pipe-fittings/parse"
-	"github.com/turbot/pipe-fittings/perr"
-	"github.com/turbot/pipe-fittings/schema"
+	"github.com/turbot/pipe-fittings/v2/cache"
+	"github.com/turbot/pipe-fittings/v2/connection"
+	pfconstants "github.com/turbot/pipe-fittings/v2/constants"
+	"github.com/turbot/pipe-fittings/v2/credential"
+	"github.com/turbot/pipe-fittings/v2/error_helpers"
+	"github.com/turbot/pipe-fittings/v2/funcs"
+	"github.com/turbot/pipe-fittings/v2/hclhelpers"
+	"github.com/turbot/pipe-fittings/v2/modconfig"
+	"github.com/turbot/pipe-fittings/v2/parse"
+	"github.com/turbot/pipe-fittings/v2/perr"
+	"github.com/turbot/pipe-fittings/v2/schema"
 	"github.com/zclconf/go-cty/cty"
 	"github.com/zclconf/go-cty/cty/gocty"
 )
@@ -258,7 +258,11 @@ func (ex *Execution) AddConnectionsToEvalContextWithForEach(evalContext *hcl.Eva
 		extraConns = append(extraConns, stepDefn.GetConnectionDependsOn()...)
 		// add in mod connection dependendencies
 		if mod := stepDefn.GetPipeline().GetMod(); mod != nil {
-			extraConns = append(extraConns, mod.GetConnectionDependsOn()...)
+			modConnectionsDependsOn, err := resources.ModConnectionDependsOn(mod)
+			if err != nil {
+				return nil, err
+			}
+			extraConns = append(extraConns, modConnectionsDependsOn...)
 		}
 
 		connectionMap, paramsMap, varMap, err := BuildConnectionMapForEvalContext(extraConns, runParams, vars, pipelineDefn.Params)

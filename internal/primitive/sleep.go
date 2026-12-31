@@ -6,8 +6,8 @@ import (
 	"time"
 
 	"github.com/turbot/flowpipe/internal/resources"
-	"github.com/turbot/pipe-fittings/perr"
-	"github.com/turbot/pipe-fittings/schema"
+	"github.com/turbot/pipe-fittings/v2/perr"
+	"github.com/turbot/pipe-fittings/v2/schema"
 )
 
 type Sleep struct{}

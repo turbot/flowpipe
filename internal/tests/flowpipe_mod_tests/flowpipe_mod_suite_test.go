@@ -20,14 +20,14 @@ import (
 	"github.com/turbot/flowpipe/internal/tests/test_init"
 	"github.com/turbot/go-kit/helpers"
 	"github.com/turbot/go-kit/types"
-	"github.com/turbot/pipe-fittings/connection"
-	"github.com/turbot/pipe-fittings/credential"
-	"github.com/turbot/pipe-fittings/funcs"
-	"github.com/turbot/pipe-fittings/modconfig"
-	"github.com/turbot/pipe-fittings/parse"
-	"github.com/turbot/pipe-fittings/schema"
-	"github.com/turbot/pipe-fittings/utils"
-	"github.com/turbot/pipe-fittings/workspace"
+	"github.com/turbot/pipe-fittings/v2/connection"
+	"github.com/turbot/pipe-fittings/v2/credential"
+	"github.com/turbot/pipe-fittings/v2/funcs"
+	"github.com/turbot/pipe-fittings/v2/modconfig"
+	"github.com/turbot/pipe-fittings/v2/parse"
+	"github.com/turbot/pipe-fittings/v2/schema"
+	"github.com/turbot/pipe-fittings/v2/utils"
+	"github.com/turbot/pipe-fittings/v2/workspace"
 	"github.com/zclconf/go-cty/cty"
 )
 
@@ -520,13 +520,13 @@ func (suite *FlowpipeModTestSuite) TestFlowpipeConfigEquality() {
 	assert.False(flowpipeConfigA.Equals(flowpipeConfigB))
 
 	utils.EmptyDir("./config_equality_test_dir")                            //nolint:errcheck // test only
-	utils.CopyDir("./config_equality_test_a", "./config_equality_test_dir") //nolint:errcheck // test only
+	utils.CopyDir(context.Background(), "./config_equality_test_a", "./config_equality_test_dir") //nolint:errcheck // test only
 
 	flowpipeConfigA, err = flowpipeconfig.LoadFlowpipeConfig([]string{"./config_equality_test_dir"})
 	assert.Nil(err.Error)
 
 	utils.EmptyDir("./config_equality_test_dir")                            //nolint:errcheck // test only
-	utils.CopyDir("./config_equality_test_b", "./config_equality_test_dir") //nolint:errcheck // test only
+	utils.CopyDir(context.Background(), "./config_equality_test_b", "./config_equality_test_dir") //nolint:errcheck // test only
 
 	flowpipeConfigB, err = flowpipeconfig.LoadFlowpipeConfig([]string{"./config_equality_test_dir"})
 	assert.Nil(err.Error)

@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 
 	"github.com/turbot/flowpipe/internal/filepaths"
-	"github.com/turbot/pipe-fittings/cache"
+	"github.com/turbot/pipe-fittings/v2/cache"
 )
 
 // Assumes that the dir exists

@@ -13,16 +13,16 @@ import (
 	"github.com/turbot/flowpipe/internal/resources"
 	filehelpers "github.com/turbot/go-kit/files"
 	"github.com/turbot/go-kit/helpers"
-	"github.com/turbot/pipe-fittings/app_specific"
-	"github.com/turbot/pipe-fittings/app_specific_connection"
-	"github.com/turbot/pipe-fittings/connection"
-	"github.com/turbot/pipe-fittings/credential"
-	"github.com/turbot/pipe-fittings/error_helpers"
-	"github.com/turbot/pipe-fittings/filepaths"
-	"github.com/turbot/pipe-fittings/funcs"
-	"github.com/turbot/pipe-fittings/parse"
-	"github.com/turbot/pipe-fittings/perr"
-	"github.com/turbot/pipe-fittings/schema"
+	"github.com/turbot/pipe-fittings/v2/app_specific"
+	"github.com/turbot/pipe-fittings/v2/app_specific_connection"
+	"github.com/turbot/pipe-fittings/v2/connection"
+	"github.com/turbot/pipe-fittings/v2/credential"
+	"github.com/turbot/pipe-fittings/v2/error_helpers"
+	"github.com/turbot/pipe-fittings/v2/filepaths"
+	"github.com/turbot/pipe-fittings/v2/funcs"
+	"github.com/turbot/pipe-fittings/v2/parse"
+	"github.com/turbot/pipe-fittings/v2/perr"
+	"github.com/turbot/pipe-fittings/v2/schema"
 	"github.com/zclconf/go-cty/cty"
 	"github.com/zclconf/go-cty/cty/function"
 )
@@ -197,8 +197,9 @@ func importCredential(source *string, connectionNames []string, prefix *string) 
 		return nil, err
 	}
 
+	// a file that cannot be read is only a warning from the library, and would be left out without a word
 	fileData, diags := parse.LoadFileData(filePaths...)
-	if diags.HasErrors() {
+	if len(diags) > 0 {
 		slog.Error("loadConfig: failed to load all config files", "error", err)
 		return nil, error_helpers.HclDiagsToError("Flowpipe Config", diags)
 	}
@@ -332,8 +333,9 @@ func (f *FlowpipeConfig) loadFlowpipeConfigBlocks(configPath string, opts *loadC
 		return hcl.Diagnostics{}
 	}
 
+	// a file that cannot be read is only a warning from the library, and would be left out without a word
 	fileData, diags := parse.LoadFileData(configPaths...)
-	if diags.HasErrors() {
+	if len(diags) > 0 {
 		slog.Warn("failed to load all config files", "error", err)
 		return diags
 	}

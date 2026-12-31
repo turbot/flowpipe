@@ -13,8 +13,8 @@ import (
 	"github.com/turbot/flowpipe/internal/docker"
 	function "github.com/turbot/flowpipe/internal/functions"
 	"github.com/turbot/flowpipe/internal/resources"
-	"github.com/turbot/pipe-fittings/perr"
-	"github.com/turbot/pipe-fittings/schema"
+	"github.com/turbot/pipe-fittings/v2/perr"
+	"github.com/turbot/pipe-fittings/v2/schema"
 )
 
 var functionCache = map[string]*function.Function{}

@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log/slog"
+	"path/filepath"
 	"time"
 
 	"github.com/Masterminds/semver/v3"
@@ -15,11 +16,11 @@ import (
 	fpparse "github.com/turbot/flowpipe/internal/parse"
 	"github.com/turbot/flowpipe/internal/resources"
 	"github.com/turbot/flowpipe/internal/types"
-	"github.com/turbot/pipe-fittings/cache"
-	"github.com/turbot/pipe-fittings/constants"
-	"github.com/turbot/pipe-fittings/perr"
-	"github.com/turbot/pipe-fittings/sanitize"
-	"github.com/turbot/pipe-fittings/workspace"
+	"github.com/turbot/pipe-fittings/v2/cache"
+	"github.com/turbot/pipe-fittings/v2/constants"
+	"github.com/turbot/pipe-fittings/v2/perr"
+	"github.com/turbot/pipe-fittings/v2/sanitize"
+	"github.com/turbot/pipe-fittings/v2/workspace"
 )
 
 func (m *Manager) flowpipeConfigUpdated(ctx context.Context, newFpConfig *flowpipeconfig.FlowpipeConfig) {
@@ -130,6 +131,13 @@ func (m *Manager) loadMod() error {
 	if err != nil {
 		slog.Error("error getting notifier value map", "error", err)
 		return err
+	}
+
+	// Everything after the load (the file functions, relative database paths, the data folder) reads the mod
+	// location from viper, so make it the absolute folder of the mod file. The workspace loader no longer does.
+	if modFile, err := workspace.FindModFilePath(modLocation); err == nil {
+		modLocation = filepath.Dir(modFile)
+		viper.Set(constants.ArgModLocation, modLocation)
 	}
 
 	w, errorAndWarning := workspace.LoadWorkspacePromptingForVariables(

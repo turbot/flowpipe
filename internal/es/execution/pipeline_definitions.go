@@ -3,7 +3,7 @@ package execution
 import (
 	"github.com/turbot/flowpipe/internal/es/db"
 	"github.com/turbot/flowpipe/internal/resources"
-	"github.com/turbot/pipe-fittings/perr"
+	"github.com/turbot/pipe-fittings/v2/perr"
 )
 
 func (ex *Execution) PipelineDefinition(pipelineExecutionID string) (*resources.Pipeline, error) {

@@ -6,7 +6,7 @@ import (
 
 	"github.com/spf13/viper"
 	"github.com/turbot/flowpipe/internal/output"
-	"github.com/turbot/pipe-fittings/constants"
+	"github.com/turbot/pipe-fittings/v2/constants"
 	"golang.org/x/sync/semaphore"
 )
 

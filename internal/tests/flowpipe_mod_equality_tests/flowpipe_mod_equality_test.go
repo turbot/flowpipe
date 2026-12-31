@@ -11,8 +11,8 @@ import (
 	"github.com/turbot/flowpipe/internal/flowpipeconfig"
 	fpparse "github.com/turbot/flowpipe/internal/parse"
 	"github.com/turbot/flowpipe/internal/tests/test_init"
-	"github.com/turbot/pipe-fittings/utils"
-	"github.com/turbot/pipe-fittings/workspace"
+	"github.com/turbot/pipe-fittings/v2/utils"
+	"github.com/turbot/pipe-fittings/v2/workspace"
 )
 
 type FlowpipeModEqualityTestSuite struct {
@@ -587,7 +587,7 @@ func (suite *FlowpipeModEqualityTestSuite) TestFlowpipeModEquality() {
 		suite.T().Run(tc.title, func(t *testing.T) {
 			assert := assert.New(t)
 			utils.EmptyDir(TARGET_DIR)         //nolint:errcheck // test only
-			utils.CopyDir(tc.base, TARGET_DIR) //nolint:errcheck // test only
+			utils.CopyDir(context.Background(), tc.base, TARGET_DIR) //nolint:errcheck // test only
 
 			flowpipeConfigA, ew := flowpipeconfig.LoadFlowpipeConfig([]string{TARGET_DIR})
 			if ew.Error != nil {
@@ -611,7 +611,7 @@ func (suite *FlowpipeModEqualityTestSuite) TestFlowpipeModEquality() {
 			assert.Equal(0, len(errorAndWarning.Warnings))
 
 			utils.EmptyDir(TARGET_DIR)            //nolint:errcheck // test only
-			utils.CopyDir(tc.compare, TARGET_DIR) //nolint:errcheck // test only
+			utils.CopyDir(context.Background(), tc.compare, TARGET_DIR) //nolint:errcheck // test only
 
 			flowpipeConfigB, ew := flowpipeconfig.LoadFlowpipeConfig([]string{TARGET_DIR})
 			if ew.Error != nil {
