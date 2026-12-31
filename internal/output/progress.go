@@ -6,7 +6,7 @@ import (
 
 	"golang.org/x/sync/semaphore"
 
-	spinner "github.com/turbot/pipe-fittings/statushooks"
+	spinner "github.com/turbot/pipe-fittings/v2/statushooks"
 )
 
 var PipelineProgress *Progress

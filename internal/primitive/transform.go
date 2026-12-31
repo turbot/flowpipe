@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/turbot/flowpipe/internal/resources"
-	"github.com/turbot/pipe-fittings/schema"
+	"github.com/turbot/pipe-fittings/v2/schema"
 )
 
 type Transform struct{}

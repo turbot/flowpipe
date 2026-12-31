@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/turbot/pipe-fittings/perr"
+	"github.com/turbot/pipe-fittings/v2/perr"
 )
 
 func EnsureDir(dir string) error {

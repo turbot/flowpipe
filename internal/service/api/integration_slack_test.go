@@ -31,8 +31,8 @@ import (
 	"github.com/turbot/flowpipe/internal/service/api"
 	"github.com/turbot/flowpipe/internal/service/manager"
 	"github.com/turbot/flowpipe/internal/util"
-	"github.com/turbot/pipe-fittings/cache"
-	"github.com/turbot/pipe-fittings/constants"
+	"github.com/turbot/pipe-fittings/v2/cache"
+	"github.com/turbot/pipe-fittings/v2/constants"
 )
 
 const testSigningSecret = "test-signing-secret"

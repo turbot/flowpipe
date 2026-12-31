@@ -11,13 +11,13 @@ import (
 	fparse "github.com/turbot/flowpipe/internal/parse"
 	"github.com/turbot/flowpipe/internal/resources"
 	"github.com/turbot/go-kit/files"
-	"github.com/turbot/pipe-fittings/app_specific"
-	"github.com/turbot/pipe-fittings/app_specific_connection"
-	"github.com/turbot/pipe-fittings/cmdconfig"
-	"github.com/turbot/pipe-fittings/connection"
-	"github.com/turbot/pipe-fittings/error_helpers"
-	"github.com/turbot/pipe-fittings/modconfig"
-	"github.com/turbot/pipe-fittings/parse"
+	"github.com/turbot/pipe-fittings/v2/app_specific"
+	"github.com/turbot/pipe-fittings/v2/app_specific_connection"
+	"github.com/turbot/pipe-fittings/v2/cmdconfig"
+	"github.com/turbot/pipe-fittings/v2/connection"
+	"github.com/turbot/pipe-fittings/v2/error_helpers"
+	"github.com/turbot/pipe-fittings/v2/modconfig"
+	"github.com/turbot/pipe-fittings/v2/parse"
 	"github.com/zclconf/go-cty/cty"
 )
 
@@ -30,6 +30,9 @@ func SetAppSpecificConstants() {
 
 	// set all app specific env var keys
 	app_specific.SetAppSpecificEnvVarKeys("FLOWPIPE_")
+	// Flowpipe does not offer the library's PERMITTED_ROOT_PATHS limit: query steps read database files
+	// themselves, so it would not hold, and a confined SQLite or DuckDB path would no longer open
+	app_specific.EnvPermittedRootPaths = ""
 
 	app_specific.AutoVariablesExtensions = []string{".auto.fpvars"}
 	app_specific.DefaultVarsFileName = "flowpipe.fpvars"

@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	"github.com/turbot/flowpipe/internal/resources"
-	"github.com/turbot/pipe-fittings/perr"
+	"github.com/turbot/pipe-fittings/v2/perr"
 )
 
 type PipelinePlanned struct {

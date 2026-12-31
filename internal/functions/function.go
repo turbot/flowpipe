@@ -23,8 +23,8 @@ import (
 	"github.com/turbot/flowpipe/internal/docker"
 	"github.com/turbot/flowpipe/internal/fqueue"
 	"github.com/turbot/flowpipe/internal/runtime"
-	"github.com/turbot/pipe-fittings/perr"
-	putils "github.com/turbot/pipe-fittings/utils"
+	"github.com/turbot/pipe-fittings/v2/perr"
+	putils "github.com/turbot/pipe-fittings/v2/utils"
 )
 
 type Function struct {

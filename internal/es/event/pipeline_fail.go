@@ -4,7 +4,7 @@ import (
 	"errors"
 
 	"github.com/turbot/flowpipe/internal/resources"
-	"github.com/turbot/pipe-fittings/perr"
+	"github.com/turbot/pipe-fittings/v2/perr"
 )
 
 type PipelineFail struct {

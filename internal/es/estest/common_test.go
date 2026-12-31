@@ -11,7 +11,7 @@ import (
 	"github.com/turbot/flowpipe/internal/es/event"
 	"github.com/turbot/flowpipe/internal/es/execution"
 	"github.com/turbot/flowpipe/internal/resources"
-	"github.com/turbot/pipe-fittings/cache"
+	"github.com/turbot/pipe-fittings/v2/cache"
 )
 
 // seedExecution puts an execution with no pipeline execution into the execution cache, the state a test can read in

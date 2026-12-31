@@ -14,8 +14,8 @@ import (
 	"github.com/turbot/flowpipe/internal/service/config"
 	"github.com/turbot/flowpipe/internal/service/es"
 	"github.com/turbot/flowpipe/internal/util"
-	"github.com/turbot/pipe-fittings/cache"
-	"github.com/turbot/pipe-fittings/modconfig"
+	"github.com/turbot/pipe-fittings/v2/cache"
+	"github.com/turbot/pipe-fittings/v2/modconfig"
 )
 
 const (

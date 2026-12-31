@@ -10,9 +10,9 @@ import (
 	"github.com/spf13/viper"
 	"github.com/stretchr/testify/require"
 	localcmdconfig "github.com/turbot/flowpipe/internal/cmdconfig"
-	"github.com/turbot/pipe-fittings/constants"
-	"github.com/turbot/pipe-fittings/modinstaller"
-	"github.com/turbot/pipe-fittings/parse"
+	"github.com/turbot/pipe-fittings/v2/constants"
+	"github.com/turbot/pipe-fittings/v2/modinstaller"
+	"github.com/turbot/pipe-fittings/v2/parse"
 )
 
 // TestModReinstallOverReadOnlyPacks installs a mod and then force-reinstalls it. go-git

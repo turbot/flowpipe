@@ -5,8 +5,8 @@ import (
 
 	"github.com/logrusorgru/aurora"
 	"github.com/turbot/flowpipe/internal/resources"
-	"github.com/turbot/pipe-fittings/printers"
-	"github.com/turbot/pipe-fittings/sanitize"
+	"github.com/turbot/pipe-fittings/v2/printers"
+	"github.com/turbot/pipe-fittings/v2/sanitize"
 )
 
 type ProgressOutput struct {

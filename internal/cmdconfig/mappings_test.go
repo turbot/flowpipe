@@ -4,8 +4,8 @@ import (
 	"testing"
 
 	localconstants "github.com/turbot/flowpipe/internal/constants"
-	pfcmdconfig "github.com/turbot/pipe-fittings/cmdconfig"
-	"github.com/turbot/pipe-fittings/constants"
+	pfcmdconfig "github.com/turbot/pipe-fittings/v2/cmdconfig"
+	"github.com/turbot/pipe-fittings/v2/constants"
 )
 
 func TestEnvMappingsServer(t *testing.T) {

@@ -1,7 +1,7 @@
 package resources
 
 import (
-	"github.com/turbot/pipe-fittings/modconfig"
+	"github.com/turbot/pipe-fittings/v2/modconfig"
 	"log/slog"
 	"reflect"
 	"slices"
@@ -10,13 +10,13 @@ import (
 	"github.com/hashicorp/hcl/v2"
 	"github.com/hashicorp/hcl/v2/gohcl"
 	"github.com/turbot/go-kit/helpers"
-	"github.com/turbot/pipe-fittings/app_specific_connection"
-	"github.com/turbot/pipe-fittings/connection"
-	"github.com/turbot/pipe-fittings/error_helpers"
-	"github.com/turbot/pipe-fittings/hclhelpers"
-	"github.com/turbot/pipe-fittings/perr"
-	"github.com/turbot/pipe-fittings/schema"
-	"github.com/turbot/pipe-fittings/utils"
+	"github.com/turbot/pipe-fittings/v2/app_specific_connection"
+	"github.com/turbot/pipe-fittings/v2/connection"
+	"github.com/turbot/pipe-fittings/v2/error_helpers"
+	"github.com/turbot/pipe-fittings/v2/hclhelpers"
+	"github.com/turbot/pipe-fittings/v2/perr"
+	"github.com/turbot/pipe-fittings/v2/schema"
+	"github.com/turbot/pipe-fittings/v2/utils"
 	"github.com/zclconf/go-cty/cty"
 
 	"github.com/robfig/cron/v3"
@@ -490,9 +490,13 @@ func (t *TriggerQuery) GetConfig(evalContext *hcl.EvalContext, mod *modconfig.Mo
 				return nil, perr.BadRequestWithMessage("unable to resolve connection attribute: " + err.Error())
 			}
 			if conn, ok := c.(connection.ConnectionStringProvider); ok {
-				database = conn.GetConnectionString()
+				connectionString, err := conn.GetConnectionString()
+				if err != nil {
+					return nil, err
+				}
+				database = connectionString
 			} else {
-				slog.Warn("connection does not support connection string", "db", c)
+				slog.Warn("connection does not support connection string", "connection", c.Name(), "type", c.GetConnectionType())
 				return nil, perr.BadRequestWithMessage("invalid connection reference - only connections which implement GetConnectionString() are supported")
 			}
 		}
@@ -507,7 +511,7 @@ func (t *TriggerQuery) GetConfig(evalContext *hcl.EvalContext, mod *modconfig.Mo
 	// if no database is set, get the default database from the mod
 	if database == "" {
 		var err error
-		database, err = mod.GetDefaultConnectionString(evalContext)
+		database, err = ModDefaultDatabase(mod, evalContext)
 		if err != nil {
 			return nil, err
 		}
