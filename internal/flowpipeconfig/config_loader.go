@@ -120,7 +120,7 @@ func inBlock(diags hcl.Diagnostics, block *hcl.Block) hcl.Diagnostics {
 }
 
 // The diagnostics whose detail only holds names of settings and blocks.
-var detailHoldsNamesOnly = []string{"Unsupported argument", "Unsupported block type"}
+var detailHoldsNamesOnly = []string{"Unsupported argument", "Unsupported block type", "Missing required argument"}
 
 // mistakesError describes mistakes in the config files without showing a value from them: a diagnostic's detail
 // can quote one, such as an unquoted password read as a variable name, so it is left out.
