@@ -30,6 +30,9 @@ func SetAppSpecificConstants() {
 
 	// set all app specific env var keys
 	app_specific.SetAppSpecificEnvVarKeys("FLOWPIPE_")
+	// Flowpipe does not offer the library's PERMITTED_ROOT_PATHS limit: query steps read database files
+	// themselves, so it would not hold, and a confined SQLite or DuckDB path would no longer open
+	app_specific.EnvPermittedRootPaths = ""
 
 	app_specific.AutoVariablesExtensions = []string{".auto.fpvars"}
 	app_specific.DefaultVarsFileName = "flowpipe.fpvars"

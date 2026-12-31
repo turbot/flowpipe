@@ -496,7 +496,7 @@ func (t *TriggerQuery) GetConfig(evalContext *hcl.EvalContext, mod *modconfig.Mo
 				}
 				database = connectionString
 			} else {
-				slog.Warn("connection does not support connection string", "db", c)
+				slog.Warn("connection does not support connection string", "connection", c.Name(), "type", c.GetConnectionType())
 				return nil, perr.BadRequestWithMessage("invalid connection reference - only connections which implement GetConnectionString() are supported")
 			}
 		}

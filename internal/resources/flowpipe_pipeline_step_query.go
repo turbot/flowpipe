@@ -96,7 +96,7 @@ func (p *PipelineStepQuery) GetInputs2(evalContext *hcl.EvalContext) (map[string
 				}
 				results[schema.AttributeTypeDatabase] = utils.ToStringPointer(connectionString)
 			} else {
-				slog.Warn("connection does not support connection string", "db", c)
+				slog.Warn("connection does not support connection string", "connection", c.Name(), "type", c.GetConnectionType())
 				return nil, nil, perr.BadRequestWithMessage(fmt.Sprintf("%s: invalid connection reference '%s' - only connections which implement GetConnectionString() are supported", p.Name, c.Name()))
 			}
 		}

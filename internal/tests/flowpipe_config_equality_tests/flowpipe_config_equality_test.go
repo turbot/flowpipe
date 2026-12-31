@@ -139,13 +139,13 @@ func (suite *FlowpipeConfigEqualityTestSuite) TestFlowpipeConfigEquality() {
 	for _, tc := range flowpipeConfigEqualityTestCases {
 		suite.T().Run(tc.title, func(t *testing.T) {
 			assert := assert.New(t)
-			utils.EmptyDir(TARGET_DIR)         //nolint:errcheck // test only
+			utils.EmptyDir(TARGET_DIR)                               //nolint:errcheck // test only
 			utils.CopyDir(context.Background(), tc.base, TARGET_DIR) //nolint:errcheck // test only
 
 			flowpipeConfigA, err := flowpipeconfig.LoadFlowpipeConfig([]string{TARGET_DIR})
 			assert.Nil(err.Error)
 
-			utils.EmptyDir(TARGET_DIR)            //nolint:errcheck // test only
+			utils.EmptyDir(TARGET_DIR)                                  //nolint:errcheck // test only
 			utils.CopyDir(context.Background(), tc.compare, TARGET_DIR) //nolint:errcheck // test only
 
 			flowpipeConfigB, err := flowpipeconfig.LoadFlowpipeConfig([]string{TARGET_DIR})

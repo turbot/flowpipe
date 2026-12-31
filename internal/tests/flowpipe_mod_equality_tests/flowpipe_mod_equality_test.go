@@ -586,7 +586,7 @@ func (suite *FlowpipeModEqualityTestSuite) TestFlowpipeModEquality() {
 	for _, tc := range modEqualityTestCases {
 		suite.T().Run(tc.title, func(t *testing.T) {
 			assert := assert.New(t)
-			utils.EmptyDir(TARGET_DIR)         //nolint:errcheck // test only
+			utils.EmptyDir(TARGET_DIR)                               //nolint:errcheck // test only
 			utils.CopyDir(context.Background(), tc.base, TARGET_DIR) //nolint:errcheck // test only
 
 			flowpipeConfigA, ew := flowpipeconfig.LoadFlowpipeConfig([]string{TARGET_DIR})
@@ -610,7 +610,7 @@ func (suite *FlowpipeModEqualityTestSuite) TestFlowpipeModEquality() {
 			assert.Nil(errorAndWarning.Error)
 			assert.Equal(0, len(errorAndWarning.Warnings))
 
-			utils.EmptyDir(TARGET_DIR)            //nolint:errcheck // test only
+			utils.EmptyDir(TARGET_DIR)                                  //nolint:errcheck // test only
 			utils.CopyDir(context.Background(), tc.compare, TARGET_DIR) //nolint:errcheck // test only
 
 			flowpipeConfigB, ew := flowpipeconfig.LoadFlowpipeConfig([]string{TARGET_DIR})

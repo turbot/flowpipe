@@ -1,7 +1,9 @@
 package pipeline
 
 import (
+	"bytes"
 	"context"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"testing"
@@ -85,4 +87,49 @@ func TestQueryDatabase(t *testing.T) {
 			assert.Equal(t, tc.wantDatabase, config.(*resources.TriggerQuery).Database, "query trigger")
 		})
 	}
+}
+
+// A connection that has no connection string is refused, and the warning names it without its credentials.
+func TestConnectionWithoutConnectionStringKeepsItsCredentialsOutOfTheLog(t *testing.T) {
+	test_init.SetAppSpecificConstants()
+
+	secret := "s3cret-key"
+	aws := &connection.AwsConnection{
+		ConnectionImpl: connection.NewConnectionImpl("aws", "a", hcl.Range{}),
+		SecretKey:      &secret,
+	}
+
+	dir := t.TempDir()
+	modFile := "mod \"db\" {}\n" +
+		"pipeline \"q\" {\n step \"query\" \"q\" {\n  sql = \"select 1\"\n  database = connection.aws.a\n }\n}\n" +
+		"trigger \"query\" \"q\" {\n sql = \"select 1\"\n database = connection.aws.a\n capture \"insert\" {\n  pipeline = pipeline.q\n }\n}\n"
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "mod.fp"), []byte(modFile), 0600))
+
+	w, errorAndWarning := workspace.Load(context.Background(), dir,
+		workspace.WithPipelingConnections(map[string]connection.PipelingConnection{"aws.a": aws}))
+	require.NoError(t, errorAndWarning.Error)
+
+	connectionValue, err := aws.CtyValue()
+	require.NoError(t, err)
+	evalContext := &hcl.EvalContext{Variables: map[string]cty.Value{
+		schema.BlockTypeConnection: cty.ObjectVal(map[string]cty.Value{
+			"aws": cty.ObjectVal(map[string]cty.Value{"a": connectionValue}),
+		}),
+	}}
+
+	var logged bytes.Buffer
+	previous := slog.Default()
+	t.Cleanup(func() { slog.SetDefault(previous) })
+	// JSON, as Flowpipe logs: it writes out every field of a value
+	slog.SetDefault(slog.New(slog.NewJSONHandler(&logged, nil)))
+
+	flowpipeResources := w.Mod.GetModResources().(*resources.FlowpipeModResources)
+
+	_, err = flowpipeResources.Pipelines["db.pipeline.q"].Steps[0].GetInputs(evalContext)
+	require.ErrorContains(t, err, "only connections which implement GetConnectionString() are supported")
+	_, err = flowpipeResources.Triggers["db.trigger.query.q"].Config.(*resources.TriggerQuery).GetConfig(evalContext, w.Mod)
+	require.ErrorContains(t, err, "only connections which implement GetConnectionString() are supported")
+
+	assert.Equal(t, 2, bytes.Count(logged.Bytes(), []byte(`"connection":"aws.a","type":"aws"`)), logged.String())
+	assert.NotContains(t, logged.String(), secret)
 }
