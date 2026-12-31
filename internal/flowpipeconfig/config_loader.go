@@ -197,9 +197,8 @@ func importCredential(source *string, connectionNames []string, prefix *string) 
 		return nil, err
 	}
 
-	// a file that cannot be read is only a warning from the library, and would be left out without a word
-	fileData, diags := parse.LoadFileData(filePaths...)
-	if len(diags) > 0 {
+	fileData, diags := loadConfigFileData(filePaths...)
+	if diags.HasErrors() {
 		slog.Error("loadConfig: failed to load all config files", "error", err)
 		return nil, error_helpers.HclDiagsToError("Flowpipe Config", diags)
 	}
@@ -333,9 +332,8 @@ func (f *FlowpipeConfig) loadFlowpipeConfigBlocks(configPath string, opts *loadC
 		return hcl.Diagnostics{}
 	}
 
-	// a file that cannot be read is only a warning from the library, and would be left out without a word
-	fileData, diags := parse.LoadFileData(configPaths...)
-	if len(diags) > 0 {
+	fileData, diags := loadConfigFileData(configPaths...)
+	if diags.HasErrors() {
 		slog.Warn("failed to load all config files", "error", err)
 		return diags
 	}
@@ -506,4 +504,14 @@ func buildEvalContextWithIntegrationsOnly(configPath string, integrations map[st
 		Functions: funcs.ContextFunctions(configPath),
 		Variables: variables,
 	}, diags
+}
+
+// loadConfigFileData reads config files, failing on one that cannot be read. The library only warns, which
+// would load the rest of the configuration without that file.
+func loadConfigFileData(paths ...string) (map[string][]byte, hcl.Diagnostics) {
+	fileData, diags := parse.LoadFileData(paths...)
+	for _, diag := range diags {
+		diag.Severity = hcl.DiagError
+	}
+	return fileData, diags
 }
