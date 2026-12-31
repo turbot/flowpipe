@@ -1,10 +1,12 @@
 package flowpipeconfig
 
 import (
+	"errors"
 	"fmt"
 	"log/slog"
 	"maps"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/hashicorp/hcl/v2"
@@ -31,7 +33,13 @@ type loadConfigOptions struct {
 	include []string
 }
 
-func LoadFlowpipeConfig(configPaths []string) (config *FlowpipeConfig, errorsAndWarnings error_helpers.ErrorAndWarnings) {
+func LoadFlowpipeConfig(configPaths []string) (*FlowpipeConfig, error_helpers.ErrorAndWarnings) {
+	config, errorsAndWarnings, _ := loadFlowpipeConfig(configPaths)
+	return config, errorsAndWarnings
+}
+
+// loadFlowpipeConfig also returns the mistakes behind the error, with the file and line each one is at.
+func loadFlowpipeConfig(configPaths []string) (config *FlowpipeConfig, errorsAndWarnings error_helpers.ErrorAndWarnings, mistakes hcl.Diagnostics) {
 	errorsAndWarnings = error_helpers.NewErrorsAndWarning(nil)
 
 	defer func() {
@@ -65,41 +73,84 @@ func LoadFlowpipeConfig(configPaths []string) (config *FlowpipeConfig, errorsAnd
 		}
 
 		if len(diags) > 0 && lastErrorLength == len(diags) {
-			return nil, error_helpers.DiagsToErrorsAndWarnings("Failed to load Flowpipe config", diags)
+			return nil, error_helpers.DiagsToErrorsAndWarnings("Failed to load Flowpipe config", diags), diags
 		}
 
 		lastErrorLength = len(diags)
 	}
 
 	if errorsAndWarnings.Error != nil {
-		return config, errorsAndWarnings
+		return config, errorsAndWarnings, nil
 	}
 
-	err := config.importCredentials()
+	declRange, err := config.importCredentials()
 	if err != nil {
 		slog.Error("failed to import credentials", "error", err)
-		return nil, error_helpers.NewErrorsAndWarning(err)
+		return nil, error_helpers.NewErrorsAndWarning(err), mistakeAt("failed to import credentials, the source cannot be loaded or a name is already used", declRange)
 	}
 
-	err = config.importConnections()
+	declRange, err = config.importConnections()
 	if err != nil {
 		slog.Error("failed to import credentials", "error", err)
-		return nil, error_helpers.NewErrorsAndWarning(err)
+		return nil, error_helpers.NewErrorsAndWarning(err), mistakeAt("failed to import connections, the source cannot be loaded or a name is already used", declRange)
 	}
 
 	// convert credentials to connections
-	err = config.credentialsToConnection()
+	declRange, err = config.credentialsToConnection()
 	if err != nil {
 		slog.Error("failed to convert credentials to connections", "error", err)
-		return nil, error_helpers.NewErrorsAndWarning(err)
+		return nil, error_helpers.NewErrorsAndWarning(err), mistakeAt("failed to convert credential to a connection", declRange)
 	}
 
-	return config, errorsAndWarnings
+	return config, errorsAndWarnings, nil
 }
 
-func (f *FlowpipeConfig) importCredentials() error {
+func mistakeAt(summary string, declRange *hcl.Range) hcl.Diagnostics {
+	return hcl.Diagnostics{{Severity: hcl.DiagError, Summary: summary, Subject: declRange}}
+}
+
+// inBlock points the diagnostics that carry no position at the block they are about.
+func inBlock(diags hcl.Diagnostics, block *hcl.Block) hcl.Diagnostics {
+	for _, diag := range diags {
+		if diag.Subject == nil {
+			diag.Subject = &block.DefRange
+		}
+	}
+	return diags
+}
+
+// The diagnostics whose detail only holds names of settings and blocks.
+var detailHoldsNamesOnly = []string{"Unsupported argument", "Unsupported block type"}
+
+// mistakesError describes mistakes in the config files without showing a value from them: a diagnostic's detail
+// can quote one, such as an unquoted password read as a variable name, so it is left out.
+func mistakesError(mistakes hcl.Diagnostics) error {
+	var lines []string
+	for _, diag := range mistakes {
+		if diag.Severity != hcl.DiagError {
+			continue
+		}
+		line := diag.Summary
+		if slices.Contains(detailHoldsNamesOnly, diag.Summary) {
+			line += ": " + diag.Detail
+		}
+		if diag.Subject != nil {
+			line += fmt.Sprintf("\n(%s)", diag.Subject.String())
+		}
+		if !slices.Contains(lines, line) {
+			lines = append(lines, line)
+		}
+	}
+	if len(lines) == 0 {
+		return errors.New("unexpected error loading the config files")
+	}
+	return errors.New(strings.Join(lines, "\n"))
+}
+
+// importCredentials returns the position of the import that failed along with its error.
+func (f *FlowpipeConfig) importCredentials() (*hcl.Range, error) {
 	if len(f.CredentialImports) == 0 {
-		return nil
+		return nil, nil
 	}
 
 	credentials := map[string]credential.Credential{}
@@ -114,12 +165,12 @@ func (f *FlowpipeConfig) importCredentials() error {
 
 		imports, err := importCredential(source, connectionNames, prefix)
 		if err != nil {
-			return err
+			return &credentialImport.DeclRange, err
 		}
 		for _, credential := range imports {
 			// Return error if the flowpipe already has a creds with same type and name
 			if f.Credentials[credential.Name()] != nil || credentials[credential.Name()] != nil {
-				return perr.BadRequestWithMessage(fmt.Sprintf("Credential with name '%s' already exists", credential.Name()))
+				return &credentialImport.DeclRange, perr.BadRequestWithMessage(fmt.Sprintf("Credential with name '%s' already exists", credential.Name()))
 			}
 			credentials[credential.Name()] = credential
 		}
@@ -127,12 +178,13 @@ func (f *FlowpipeConfig) importCredentials() error {
 	}
 
 	maps.Copy(f.Credentials, credentials)
-	return nil
+	return nil, nil
 }
 
-func (f *FlowpipeConfig) importConnections() error {
+// importConnections returns the position of the import that failed along with its error.
+func (f *FlowpipeConfig) importConnections() (*hcl.Range, error) {
 	if len(f.ConnectionImports) == 0 {
-		return nil
+		return nil, nil
 	}
 
 	connections := map[string]connection.PipelingConnection{}
@@ -147,28 +199,28 @@ func (f *FlowpipeConfig) importConnections() error {
 		// import credentials then convert to connections
 		importedCredentials, err := importCredential(source, connectionNames, prefix)
 		if err != nil {
-			return err
+			return &connectionImport.DeclRange, err
 		}
 		for _, cred := range importedCredentials {
 			// Return error if the flowpipe already has a connection with same type and name
 			if f.PipelingConnections[cred.Name()] != nil || connections[cred.Name()] != nil {
-				return perr.BadRequestWithMessage(fmt.Sprintf("Credential with name '%s' already exists", cred.Name()))
+				return &connectionImport.DeclRange, perr.BadRequestWithMessage(fmt.Sprintf("Credential with name '%s' already exists", cred.Name()))
 			}
 
 			conn, err := credential.CredentialToConnection(cred)
 			if err != nil {
-				return err
+				return &connectionImport.DeclRange, err
 			}
 			connections[conn.Name()] = conn
 		}
 	}
 
 	maps.Copy(f.PipelingConnections, connections)
-	return nil
+	return nil, nil
 }
 
 // convert credentials to connections and add to config, but DO NOT overwrite existing connections
-func (f *FlowpipeConfig) credentialsToConnection() error {
+func (f *FlowpipeConfig) credentialsToConnection() (*hcl.Range, error) {
 	for _, cred := range f.Credentials {
 		if _, exists := f.PipelingConnections[cred.Name()]; !exists {
 			if !app_specific_connection.ConnectionTypeSupported(cred.GetCredentialType()) {
@@ -180,13 +232,13 @@ func (f *FlowpipeConfig) credentialsToConnection() error {
 				if strings.Contains(err.Error(), "Invalid connection type") {
 					continue
 				}
-				return err
+				return &cred.GetHclResourceImpl().DeclRange, err
 			}
 			f.PipelingConnections[conn.Name()] = conn
 		}
 	}
 
-	return nil
+	return nil, nil
 }
 
 func importCredential(source *string, connectionNames []string, prefix *string) ([]credential.Credential, error) {
@@ -310,7 +362,23 @@ func isRequiredConnection(str string, patterns []string) bool {
 	return false
 }
 
-func (f *FlowpipeConfig) loadFlowpipeConfigBlocks(configPath string, opts *loadConfigOptions) hcl.Diagnostics {
+func (f *FlowpipeConfig) loadFlowpipeConfigBlocks(configPath string, opts *loadConfigOptions) (result hcl.Diagnostics) {
+	// a value a decoder panics on, such as a null title, is a mistake in the block being decoded
+	var decoding *hcl.Block
+	defer func() {
+		if decoding == nil {
+			return
+		}
+		if r := recover(); r != nil {
+			result = hcl.Diagnostics{{
+				Severity: hcl.DiagError,
+				Summary:  "unexpected value in block",
+				Detail:   helpers.ToError(r).Error(),
+				Subject:  &decoding.DefRange,
+			}}
+		}
+	}()
+
 	configPaths, err := filehelpers.ListFiles(configPath, &filehelpers.ListOptions{
 		Flags:   filehelpers.FilesFlat,
 		Include: opts.include,
@@ -322,7 +390,7 @@ func (f *FlowpipeConfig) loadFlowpipeConfigBlocks(configPath string, opts *loadC
 		return hcl.Diagnostics{
 			{
 				Severity: hcl.DiagError,
-				Summary:  "failed to get config file paths",
+				Summary:  "failed to get config file paths in " + configPath,
 				Detail:   err.Error(),
 			},
 		}
@@ -351,11 +419,12 @@ func (f *FlowpipeConfig) loadFlowpipeConfigBlocks(configPath string, opts *loadC
 
 	// Parse credentials and integration first
 	for _, block := range content.Blocks {
+		decoding = block
 		switch block.Type {
 		case schema.BlockTypeCredentialImport:
 			credentialImport, moreDiags := parse.DecodeCredentialImport(configPath, block)
 			if len(moreDiags) > 0 {
-				diags = append(diags, moreDiags...)
+				diags = append(diags, inBlock(moreDiags, block)...)
 				slog.Debug("failed to decode credential import block")
 				continue
 			}
@@ -365,7 +434,7 @@ func (f *FlowpipeConfig) loadFlowpipeConfigBlocks(configPath string, opts *loadC
 		case schema.BlockTypeCredential:
 			credential, moreDiags := parse.DecodeCredential(configPath, block)
 			if len(moreDiags) > 0 {
-				diags = append(diags, moreDiags...)
+				diags = append(diags, inBlock(moreDiags, block)...)
 				slog.Debug("failed to decode credential block")
 				continue
 			}
@@ -375,7 +444,7 @@ func (f *FlowpipeConfig) loadFlowpipeConfigBlocks(configPath string, opts *loadC
 		case schema.BlockTypeIntegration:
 			integration, moreDiags := fpparse.DecodeIntegration(configPath, block)
 			if len(moreDiags) > 0 {
-				diags = append(diags, moreDiags...)
+				diags = append(diags, inBlock(moreDiags, block)...)
 				slog.Debug("failed to decode integration block")
 				continue
 			}
@@ -385,13 +454,13 @@ func (f *FlowpipeConfig) loadFlowpipeConfigBlocks(configPath string, opts *loadC
 		case schema.BlockTypeNotifier:
 			evalContext, moreDiags := buildEvalContextWithIntegrationsOnly(configPath, f.Integrations)
 			if len(moreDiags) > 0 {
-				diags = append(diags, moreDiags...)
+				diags = append(diags, inBlock(moreDiags, block)...)
 				continue
 			}
 
 			notifier, moreDiags := fpparse.DecodeNotifier(configPath, block, evalContext)
 			if len(moreDiags) > 0 {
-				diags = append(diags, moreDiags...)
+				diags = append(diags, inBlock(moreDiags, block)...)
 				slog.Debug("failed to decode notifier block")
 				continue
 			}
@@ -401,7 +470,7 @@ func (f *FlowpipeConfig) loadFlowpipeConfigBlocks(configPath string, opts *loadC
 
 			conn, moreDiags := parse.DecodePipelingConnection(configPath, block)
 			if len(moreDiags) > 0 {
-				diags = append(diags, moreDiags...)
+				diags = append(diags, inBlock(moreDiags, block)...)
 				slog.Debug("failed to decode connection block")
 				continue
 			}
@@ -410,7 +479,7 @@ func (f *FlowpipeConfig) loadFlowpipeConfigBlocks(configPath string, opts *loadC
 		case schema.BlockTypeConnectionImport:
 			connectionImport, moreDiags := parse.DecodeConnectionImport(configPath, block)
 			if len(moreDiags) > 0 {
-				diags = append(diags, moreDiags...)
+				diags = append(diags, inBlock(moreDiags, block)...)
 				slog.Debug("failed to decode connection import block")
 				continue
 			}

@@ -2,6 +2,7 @@ package manager
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"path/filepath"
@@ -41,13 +42,27 @@ func (m *Manager) flowpipeConfigUpdated(ctx context.Context, newFpConfig *flowpi
 	err := m.cacheConfigData()
 	if err != nil {
 		slog.Error("error caching config data", "error", err)
+		renderServerError(ctx, "Failed caching the edited config", errors.New(sanitize.ServerInstance.SanitizeString(err.Error())))
 		return
 	}
 
 	err = m.loadMod()
 	if err != nil {
 		slog.Error("error loading mod", "error", err)
+		renderServerError(ctx, "Failed loading the mod with the edited config", errors.New(sanitize.ServerInstance.SanitizeString(err.Error())))
 		return
+	}
+}
+
+// flowpipeConfigReloadFailed is called when an edited config file has a mistake. The previous config stays in use.
+func (m *Manager) flowpipeConfigReloadFailed(ctx context.Context, err error) {
+	slog.Error("error reloading flowpipe config", "error", err)
+	renderServerError(ctx, "Failed reloading config, still using the previous one", err)
+}
+
+func renderServerError(ctx context.Context, message string, err error) {
+	if output.IsServerMode {
+		output.RenderServerOutput(ctx, types.NewServerOutputError(types.NewServerOutputPrefix(time.Now(), "flowpipe"), message, err))
 	}
 }
 
@@ -104,9 +119,7 @@ func (m *Manager) setupWatcher(w *workspace.Workspace) error {
 
 	err := w.SetupWatcher(m.ctx, func(c context.Context, e error) {
 		slog.Error("error watching workspace", "error", e)
-		if output.IsServerMode {
-			output.RenderServerOutput(c, types.NewServerOutputError(types.NewServerOutputPrefix(time.Now(), "flowpipe"), fmt.Sprintf("Failed watching workspace for mod %s", w.Mod.Name()), e))
-		}
+		renderServerError(c, fmt.Sprintf("Failed watching workspace for mod %s", w.Mod.Name()), e)
 		m.apiService.ModMetadata.IsStale = true
 	})
 

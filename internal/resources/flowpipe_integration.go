@@ -437,7 +437,7 @@ func (i *EmailIntegration) Validate() hcl.Diagnostics {
 		if !constants.IsValidSmtpTls(*i.SmtpTls) {
 			diags = append(diags, &hcl.Diagnostic{
 				Severity: hcl.DiagError,
-				Summary:  "Attribute " + schema.AttributeTypeSmtpTls + " specified with invalid value " + *i.SmtpTls + ": " + i.Name(),
+				Summary:  "Attribute " + schema.AttributeTypeSmtpTls + " must be one of auto, off, required: " + i.Name(),
 			})
 		}
 	}

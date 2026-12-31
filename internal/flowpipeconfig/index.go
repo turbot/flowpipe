@@ -3,6 +3,7 @@ package flowpipeconfig
 import (
 	"context"
 	"log/slog"
+	"slices"
 	"sync"
 
 	"github.com/fsnotify/fsnotify"
@@ -30,7 +31,11 @@ type FlowpipeConfig struct {
 	watcher                 *filewatcher.FileWatcher
 	fileWatcherErrorHandler func(context.Context, error)
 
+	// the last reload error passed to OnFileWatcherError, empty once a reload succeeds
+	lastReloadError string
+
 	// Hooks
+	// OnFileWatcherError gets an error that is safe to show: it holds no value from the config files
 	OnFileWatcherError func(context.Context, error)
 	OnFileWatcherEvent func(context.Context, *FlowpipeConfig)
 
@@ -141,13 +146,14 @@ func (f *FlowpipeConfig) SetupWatcher(ctx context.Context, errorHandler func(con
 		Directories: f.ConfigPaths,
 		Include:     filehelpers.InclusionsFromExtensions([]string{app_specific.ConfigExtension}),
 		ListFlag:    filehelpers.FilesRecursive,
-		EventMask:   fsnotify.Create | fsnotify.Remove | fsnotify.Rename | fsnotify.Write,
+		// Chmod, as it can make a file unreadable or readable again
+		EventMask: fsnotify.Create | fsnotify.Remove | fsnotify.Rename | fsnotify.Write | fsnotify.Chmod,
 		// we should look into passing the callback function into the underlying watcher
 		// we need to analyze the kind of errors that come out from the watcher and
 		// decide how to handle them
 		// OnError: errCallback,
 		OnChange: func(events []fsnotify.Event) {
-			f.handleFileWatcherEvent(ctx)
+			f.handleFileWatcherEvent(ctx, events)
 		},
 	}
 	watcher, err := filewatcher.NewWatcher(watcherOptions)
@@ -166,20 +172,31 @@ func (f *FlowpipeConfig) SetupWatcher(ctx context.Context, errorHandler func(con
 	return nil
 }
 
-func (f *FlowpipeConfig) handleFileWatcherEvent(ctx context.Context) {
+func (f *FlowpipeConfig) handleFileWatcherEvent(ctx context.Context, events []fsnotify.Event) {
 	slog.Debug("FlowpipeConfig handleFileWatcherEvent")
 
-	newFpConfig, errAndWarnings := LoadFlowpipeConfig(f.ConfigPaths)
+	newFpConfig, errAndWarnings, mistakes := loadFlowpipeConfig(f.ConfigPaths)
 
 	if errAndWarnings.GetError() != nil {
+		err := mistakesError(mistakes)
+
+		// Don't repeat the error for events that are not a save: a tool touching a file's attributes, or the watcher
+		// raising Create a few seconds after an editor replaced the file, which has already raised Remove or Rename.
+		saved := slices.ContainsFunc(events, func(e fsnotify.Event) bool {
+			return e.Op&(fsnotify.Write|fsnotify.Remove|fsnotify.Rename) != 0
+		})
+		repeated := !saved && err.Error() == f.lastReloadError
+		f.lastReloadError = err.Error()
+
 		// call error hook
-		if f.OnFileWatcherError != nil {
-			f.OnFileWatcherError(ctx, errAndWarnings.Error)
+		if f.OnFileWatcherError != nil && !repeated {
+			f.OnFileWatcherError(ctx, err)
 		}
 
 		// Flag on workspace?
 		return
 	}
+	f.lastReloadError = ""
 
 	if !newFpConfig.Equals(f) {
 		f.updateResources(newFpConfig)
