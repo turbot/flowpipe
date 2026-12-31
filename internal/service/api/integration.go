@@ -14,8 +14,11 @@ import (
 func (api *APIService) IntegrationRegisterAPI(router *gin.RouterGroup) {
 	router.GET("/integration", api.listIntegrations)
 	router.GET("/integration/:integration_name", api.getIntegration)
+}
 
-	// integration specific handlers
+// IntegrationCallbackRegisterAPI registers the routes that Slack and Teams call. They are public, so they check the
+// hash in their URL.
+func (api *APIService) IntegrationCallbackRegisterAPI(router *gin.RouterGroup) {
 	router.POST("/integration/slack/:id/:hash", api.slackPostHandler)     // Slack
 	router.POST("/integration/msteams/:id/:hash", api.msTeamsPostHandler) // MsTeams
 }
