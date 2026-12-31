@@ -196,7 +196,7 @@ func (s *InputReplyTestSuite) SetupSuite() {
 	s.Require().NoError(err)
 	s.router = gin.New()
 	group := s.router.Group("/api/latest")
-	apiService.IntegrationRegisterAPI(group)
+	apiService.IntegrationCallbackRegisterAPI(group)
 	apiService.FormRegisterAPI(group)
 	apiService.WebhookRegisterAPI(group)
 
