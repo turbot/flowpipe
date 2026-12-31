@@ -7,7 +7,7 @@ import (
 const (
 	DefaultFlowpipeHost       = "http://localhost:7103"
 	DefaultServerPort         = 7103
-	DefaultListen             = "network"
+	DefaultListen             = "local"
 	DefaultExecutionMode      = ExecutionModeAsynchronous
 	DefaultWaitRetry          = 60
 	ExecutionModeSynchronous  = "synchronous"

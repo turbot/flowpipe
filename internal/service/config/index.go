@@ -1,17 +1,5 @@
 package config
 
-import (
-	"fmt"
-	"log/slog"
-	"net/url"
-	"os"
-	"strings"
-
-	"github.com/spf13/viper"
-
-	"github.com/turbot/flowpipe/internal/service/api/common"
-)
-
 var ConfigDefaults = map[string]any{
 	// Gin environment
 	"environment": "release",
@@ -26,8 +14,8 @@ var ConfigDefaults = map[string]any{
 	"api.rate.interval": 10,
 	"api.rate.limit":    100,
 
-	// POST requests
-	"web.request.size_limit": 1 * 1024 * 1024,
+	// POST requests: 25 MB, the largest webhook payload GitHub sends
+	"web.request.size_limit": 25 * 1024 * 1024,
 
 	// Cooldown time after SIGINT etc to allow existing requests to finish
 	"web.server.cooldown_secs": 5,
@@ -66,31 +54,4 @@ var ConfigDefaults = map[string]any{
 	// Workspace auth
 	"api.workspace.jwt.signing.method":          "RS256",
 	"api.workspace.snapshot.jwt.signing.method": "HS256",
-}
-
-// TODO KAI WHAT IS THIS FOR? IS IT NEEDED
-func Initialize() {
-
-	//
-	// CONFIG SETUP
-	//
-
-	baseUrl := viper.GetString("url.base")
-	u, err := url.Parse(baseUrl)
-	if err != nil {
-		slog.Error("Unable to parse url.base", "error", err)
-		os.Exit(1)
-	}
-
-	viper.Set("domain.base", u.Hostname())
-	viper.Set("api.url.base", fmt.Sprintf("%s%s", baseUrl, common.PathPrefixWithVersion(common.APIVersionLatest)))
-
-	// TODO KAI what is this used for and does it need to fit in with existing config
-	// Allow environment variables for all config options.
-	// e.g. session.secret becomes STEAMPIPE_CLOUD_SESSION_SECRET
-	viper.AutomaticEnv()
-	viper.SetEnvPrefix(viper.GetString("advanced.env_var_prefix"))
-
-	replacer := strings.NewReplacer(".", "_")
-	viper.SetEnvKeyReplacer(replacer)
 }

@@ -80,7 +80,7 @@ func (api *APIService) slackPostHandler(c *gin.Context) {
 		common.AbortWithError(c, e)
 		return
 	}
-	if hashString != uri.Hash {
+	if !util.HashEqual(hashString, uri.Hash) {
 		common.AbortWithError(c, perr.UnauthorizedWithMessage("invalid hash"))
 		return
 	}

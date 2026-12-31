@@ -71,6 +71,8 @@ type Manager struct {
 	HTTPAddress string
 	HTTPPort    int
 
+	allowedHosts []string
+
 	startup StartupFlag
 
 	Status    string
@@ -308,7 +310,8 @@ func (m *Manager) startAPIService() error {
 	// Define the API service
 	apiService, err := api.NewAPIService(m.ctx, m.ESService,
 		api.WithHTTPAddress(m.HTTPAddress),
-		api.WithHTTPPort(m.HTTPPort))
+		api.WithHTTPPort(m.HTTPPort),
+		api.WithAllowedHosts(m.allowedHosts))
 
 	if err != nil {
 		return err
@@ -590,6 +593,9 @@ func (m *Manager) renderServerStartOutput() {
 	}
 	outputs = append(outputs, types.NewServerOutputStatusChange(startTime, "Started", app_specific.AppVersion.String()))
 	outputs = append(outputs, types.NewServerOutputStatusChangeWithAdditional(startTime, "Listening", m.HTTPAddress, m.HTTPPort))
+	if !api.ListensOnLoopbackOnly(m.HTTPAddress) {
+		outputs = append(outputs, types.NewServerOutput(startTime, "flowpipe", networkListenWarning(m.HTTPPort)))
+	}
 	if m.RootMod != nil {
 		outputs = append(outputs, types.NewServerOutputLoaded(types.NewServerOutputPrefix(startTime, "flowpipe"), m.RootMod.Name(), false))
 	}
@@ -597,6 +603,10 @@ func (m *Manager) renderServerStartOutput() {
 	outputs = append(outputs, types.NewServerOutput(startTime, "flowpipe", "Press Ctrl+C to exit"))
 
 	output.RenderServerOutput(m.ctx, outputs...)
+}
+
+func networkListenWarning(port int) string {
+	return fmt.Sprintf("Warning: the API has no authentication and is reachable from the network. Anyone who can reach port %d can run your pipelines and read your variables. Restrict access with a firewall or a proxy.", port)
 }
 
 func (m *Manager) renderServerShutdownOutput() {
