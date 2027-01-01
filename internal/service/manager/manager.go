@@ -244,6 +244,7 @@ func (m *Manager) initializeResources() error {
 
 		if m.shouldStartAPI() {
 			flowpipeConfig.OnFileWatcherEvent = m.flowpipeConfigUpdated
+			flowpipeConfig.OnFileWatcherError = m.flowpipeConfigReloadFailed
 			err := flowpipeConfig.SetupWatcher(context.TODO(), func(c context.Context, e error) {
 				slog.Error("error watching flowpipe config", "error", e)
 			})
