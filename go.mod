@@ -9,7 +9,7 @@ go 1.26.11
 //)
 
 require (
-	github.com/ThreeDotsLabs/watermill v1.5.3
+	github.com/ThreeDotsLabs/watermill v1.4.7
 	github.com/dgraph-io/ristretto v0.2.0 // indirect
 	github.com/didip/tollbooth/v7 v7.0.2
 	github.com/docker/cli v29.10.2+incompatible
