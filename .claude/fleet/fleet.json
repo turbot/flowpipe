@@ -11,6 +11,23 @@
     "yarn"
   ],
   "secrets": {},
+  "merge": {
+    "personPaths": [
+      ".github/**",
+      ".claude/**",
+      "**/.claude/**",
+      "CLAUDE.md",
+      "**/CLAUDE.md",
+      "**/CLAUDE.local.md",
+      "**/AGENTS.md",
+      "**/.mcp.json",
+      ".epics/*/epic.md",
+      ".epics/*/decisions.md",
+      ".epics/*/design/**",
+      ".goreleaser.yml",
+      "scripts/install.sh"
+    ]
+  },
   "releasePr": { "workflow": "shipyard-release.yml", "base": "main", "via": "router", "autoMerge": true },
   "releasePrep": { "via": "router" },
   "chores": {
