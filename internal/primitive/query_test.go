@@ -349,6 +349,20 @@ func TestQueryDuckDB(t *testing.T) {
 	assert.Equal("{\"theme\": \"dark\", \"notifications\": true}", rows[2]["preferences"])
 }
 
+func TestQuerySQLiteTimeout(t *testing.T) {
+	assert := assert.New(t)
+	hr := Query{}
+
+	input := resources.Input(map[string]interface{}{
+		schema.AttributeTypeDatabase: "sqlite:database_files/employee.db",
+		schema.AttributeTypeSql:      "with recursive c(n) as (select 1 union all select n+1 from c limit 100000000) select count(*) from c",
+		schema.AttributeTypeTimeout:  "50ms",
+	})
+
+	_, err := hr.Run(context.Background(), input)
+	assert.ErrorContains(err, "Timeout: Query execution exceeded timeout")
+}
+
 func TestQuerySQLiteDB(t *testing.T) {
 	ctx := context.Background()
 
@@ -420,10 +434,8 @@ func TestPostgresSqlQueryListAll(t *testing.T) {
 	assert.Nil(err)
 	assert.Equal(3, len(output.Get(schema.AttributeTypeRows).([]map[string]interface{})))
 
-	location, err := time.LoadLocation("Etc/UTC")
-	if err != nil {
-		t.Fatal(err)
-	}
+	// lib/pq gives a timestamptz from a UTC server the time.UTC location
+	location := time.UTC
 
 	expectedResult := []map[string]interface{}{
 		{
@@ -557,10 +569,8 @@ func TestPostgresSqlQueryWithArgs(t *testing.T) {
 	assert.Nil(err)
 	assert.Equal(1, len(output.Get(schema.AttributeTypeRows).([]map[string]interface{})))
 
-	location, err := time.LoadLocation("Etc/UTC")
-	if err != nil {
-		t.Fatal(err)
-	}
+	// lib/pq gives a timestamptz from a UTC server the time.UTC location
+	location := time.UTC
 
 	// Expected output from the query
 	expectedResult := []map[string]interface{}{
@@ -627,10 +637,8 @@ func TestPostgresSqlQueryWithArgsContainsRegexExpression(t *testing.T) {
 	assert.Nil(err)
 	assert.Equal(1, len(output.Get(schema.AttributeTypeRows).([]map[string]interface{})))
 
-	location, err := time.LoadLocation("Etc/UTC")
-	if err != nil {
-		t.Fatal(err)
-	}
+	// lib/pq gives a timestamptz from a UTC server the time.UTC location
+	location := time.UTC
 
 	// Expected output from the query
 	expectedResult := []map[string]interface{}{

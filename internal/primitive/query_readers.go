@@ -127,6 +127,10 @@ func (q *QueryReaderImpl) Query(ctx context.Context, queryString string, args ..
 	rows, err := q.db.QueryContext(ctx, queryString, args...)
 
 	if err != nil {
+		// go-sqlite3 takes the first step inside QueryContext, so a query can run out of time here
+		if errors.Is(err, context.DeadlineExceeded) {
+			return nil, nil, perr.TimeoutWithMessage("Query execution exceeded timeout")
+		}
 		return nil, nil, perr.InternalWithMessage("Error executing query: " + err.Error())
 	}
 
