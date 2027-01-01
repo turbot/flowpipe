@@ -420,10 +420,8 @@ func TestPostgresSqlQueryListAll(t *testing.T) {
 	assert.Nil(err)
 	assert.Equal(3, len(output.Get(schema.AttributeTypeRows).([]map[string]interface{})))
 
-	location, err := time.LoadLocation("Etc/UTC")
-	if err != nil {
-		t.Fatal(err)
-	}
+	// lib/pq gives a timestamptz from a UTC server the time.UTC location
+	location := time.UTC
 
 	expectedResult := []map[string]interface{}{
 		{
@@ -557,10 +555,8 @@ func TestPostgresSqlQueryWithArgs(t *testing.T) {
 	assert.Nil(err)
 	assert.Equal(1, len(output.Get(schema.AttributeTypeRows).([]map[string]interface{})))
 
-	location, err := time.LoadLocation("Etc/UTC")
-	if err != nil {
-		t.Fatal(err)
-	}
+	// lib/pq gives a timestamptz from a UTC server the time.UTC location
+	location := time.UTC
 
 	// Expected output from the query
 	expectedResult := []map[string]interface{}{
@@ -627,10 +623,8 @@ func TestPostgresSqlQueryWithArgsContainsRegexExpression(t *testing.T) {
 	assert.Nil(err)
 	assert.Equal(1, len(output.Get(schema.AttributeTypeRows).([]map[string]interface{})))
 
-	location, err := time.LoadLocation("Etc/UTC")
-	if err != nil {
-		t.Fatal(err)
-	}
+	// lib/pq gives a timestamptz from a UTC server the time.UTC location
+	location := time.UTC
 
 	// Expected output from the query
 	expectedResult := []map[string]interface{}{
