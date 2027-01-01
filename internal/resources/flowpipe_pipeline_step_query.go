@@ -56,6 +56,12 @@ func (p *PipelineStepQuery) Equals(iOther PipelineStep) bool {
 		utils.PtrEqual(p.Sql, other.Sql)
 }
 
+// UsesModDatabase reports whether the step names no database, so it runs against the mod's default.
+func (p *PipelineStepQuery) UsesModDatabase() bool {
+	_, unresolved := p.UnresolvedAttributes[schema.AttributeTypeDatabase]
+	return p.Database == nil && !unresolved
+}
+
 func (p *PipelineStepQuery) GetInputs2(evalContext *hcl.EvalContext) (map[string]interface{}, []ConnectionDependency, error) {
 	var diags hcl.Diagnostics
 	var allConnnectionDependencies []ConnectionDependency
