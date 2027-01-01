@@ -3,7 +3,7 @@ package store
 import (
 	"log/slog"
 
-	"github.com/turbot/pipe-fittings/perr"
+	"github.com/turbot/pipe-fittings/v2/perr"
 )
 
 func ListExecutionIDs() ([]string, error) {

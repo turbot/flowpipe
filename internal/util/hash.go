@@ -3,8 +3,8 @@ package util
 import (
 	"crypto/subtle"
 
-	"github.com/turbot/pipe-fittings/perr"
-	"github.com/turbot/pipe-fittings/utils"
+	"github.com/turbot/pipe-fittings/v2/perr"
+	"github.com/turbot/pipe-fittings/v2/utils"
 )
 
 func CalculateHash(s, salt string) (string, error) {

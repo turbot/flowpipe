@@ -1,6 +1,6 @@
 package event
 
-import "github.com/turbot/pipe-fittings/perr"
+import "github.com/turbot/pipe-fittings/v2/perr"
 
 type ExecutionFailed struct {
 	Event *Event          `json:"event"`

@@ -31,17 +31,17 @@ import (
 	"github.com/turbot/flowpipe/internal/util"
 	"github.com/turbot/go-kit/files"
 	"github.com/turbot/go-kit/helpers"
-	"github.com/turbot/pipe-fittings/app_specific"
-	"github.com/turbot/pipe-fittings/cache"
-	"github.com/turbot/pipe-fittings/cmdconfig"
-	"github.com/turbot/pipe-fittings/constants"
-	"github.com/turbot/pipe-fittings/modconfig"
-	"github.com/turbot/pipe-fittings/parse"
-	"github.com/turbot/pipe-fittings/perr"
-	"github.com/turbot/pipe-fittings/sanitize"
-	"github.com/turbot/pipe-fittings/schema"
-	"github.com/turbot/pipe-fittings/utils"
-	"github.com/turbot/pipe-fittings/workspace"
+	"github.com/turbot/pipe-fittings/v2/app_specific"
+	"github.com/turbot/pipe-fittings/v2/cache"
+	"github.com/turbot/pipe-fittings/v2/cmdconfig"
+	"github.com/turbot/pipe-fittings/v2/constants"
+	"github.com/turbot/pipe-fittings/v2/modconfig"
+	"github.com/turbot/pipe-fittings/v2/parse"
+	"github.com/turbot/pipe-fittings/v2/perr"
+	"github.com/turbot/pipe-fittings/v2/sanitize"
+	"github.com/turbot/pipe-fittings/v2/schema"
+	"github.com/turbot/pipe-fittings/v2/utils"
+	"github.com/turbot/pipe-fittings/v2/workspace"
 )
 
 type ExecutionMode int
@@ -244,6 +244,7 @@ func (m *Manager) initializeResources() error {
 
 		if m.shouldStartAPI() {
 			flowpipeConfig.OnFileWatcherEvent = m.flowpipeConfigUpdated
+			flowpipeConfig.OnFileWatcherError = m.flowpipeConfigReloadFailed
 			err := flowpipeConfig.SetupWatcher(context.TODO(), func(c context.Context, e error) {
 				slog.Error("error watching flowpipe config", "error", e)
 			})

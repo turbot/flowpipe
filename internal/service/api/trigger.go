@@ -17,9 +17,9 @@ import (
 	"github.com/turbot/flowpipe/internal/service/api/common"
 	"github.com/turbot/flowpipe/internal/service/es"
 	"github.com/turbot/flowpipe/internal/types"
-	"github.com/turbot/pipe-fittings/cache"
-	"github.com/turbot/pipe-fittings/perr"
-	putils "github.com/turbot/pipe-fittings/utils"
+	"github.com/turbot/pipe-fittings/v2/cache"
+	"github.com/turbot/pipe-fittings/v2/perr"
+	putils "github.com/turbot/pipe-fittings/v2/utils"
 )
 
 func (api *APIService) TriggerRegisterAPI(router *gin.RouterGroup) {

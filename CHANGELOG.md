@@ -1,5 +1,18 @@
 # Flowpipe
 
+## [1.3.0] - 2026-12-31
+
+### Security
+
+- Compiled with Go 1.26.11, which fixes GO-2026-6859, an HTTP/1 server crash in net/http. (#1160)
+- Bump the go_modules group across 1 directory with 2 updates. (#1167)
+- Updates react-router and react-router-dom in the form UI from 7.18.2 to 7.18.3, with upstream security fixes. (#1174)
+- `flowpipe server` now listens on localhost by default and protects its control API from other websites. Removed support for environment variables without the `FLOWPIPE_` prefix, such as `PORT`: use `FLOWPIPE_PORT`. (#1179)
+  - Update needs: Only if other machines use your server, set `--listen network` and put a firewall or proxy in front of it.
+- When a Slack integration sets `signing_secret`, Flowpipe now refuses a reply to an input step unless Slack signed it with that secret and it arrives within five minutes of the click, however long the person took to answer. Replies stop working if your `signing_secret` is wrong. (#1184)
+  - Update needs: If you set `signing_secret`, check it is your Slack app's Signing Secret, or remove it.
+- Flowpipe now uses the latest Turbot libraries, so mods load faster, `mod install` keeps dependencies inside the mods folder, refuses to write through symlinks and waits for other installs to finish, and Steampipe connection files you import can use HCL functions. A mod source file that cannot be read is now skipped instead of failing the load, and a query given a connection with no connection string no longer logs that connection's credentials; a running server also no longer logs the error when an edited config file fails to reload. (#1189)
+
 ## v1.2.4 [2026-11-13]
 
 _Bug fixes_

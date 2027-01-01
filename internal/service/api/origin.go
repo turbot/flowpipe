@@ -6,7 +6,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/turbot/flowpipe/internal/service/api/common"
-	"github.com/turbot/pipe-fittings/perr"
+	"github.com/turbot/pipe-fittings/v2/perr"
 )
 
 // crossOriginMiddleware rejects a request that changes state (not GET, HEAD or OPTIONS) and that a browser sends

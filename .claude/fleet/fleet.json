@@ -11,6 +11,24 @@
     "yarn"
   ],
   "secrets": {},
+  "merge": {
+    "personPaths": [
+      ".github/**",
+      ".claude/**",
+      "**/.claude/**",
+      "CLAUDE.md",
+      "**/CLAUDE.md",
+      "**/CLAUDE.local.md",
+      "**/AGENTS.md",
+      "**/.mcp.json",
+      ".epics/*/epic.md",
+      ".epics/*/decisions.md",
+      ".epics/*/design/**",
+      ".goreleaser.yml",
+      ".devcontainer/build/**",
+      "scripts/install.sh"
+    ]
+  },
   "releasePr": { "workflow": "shipyard-release.yml", "base": "main", "via": "router", "autoMerge": true },
   "releasePrep": { "via": "router" },
   "chores": {
@@ -22,13 +40,9 @@
         "credentials and connection resolution (internal/flowpipeconfig, internal/cmdconfig)",
         "mod parsing and templating (internal/parse, internal/templates)",
         "Pipes login and token handling (internal/cmd)"
-      ],
-      "off": true
+      ]
     },
     "secret-scan": {
-      "off": true
-    },
-    "dependabot-cant-fix": {
       "off": true
     }
   }

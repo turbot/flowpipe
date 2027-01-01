@@ -3,9 +3,9 @@ package cmdconfig
 import (
 	localconstants "github.com/turbot/flowpipe/internal/constants"
 	serviceconfig "github.com/turbot/flowpipe/internal/service/config"
-	"github.com/turbot/pipe-fittings/app_specific"
-	"github.com/turbot/pipe-fittings/cmdconfig"
-	"github.com/turbot/pipe-fittings/constants"
+	"github.com/turbot/pipe-fittings/v2/app_specific"
+	"github.com/turbot/pipe-fittings/v2/cmdconfig"
+	"github.com/turbot/pipe-fittings/v2/constants"
 )
 
 // global config defaults

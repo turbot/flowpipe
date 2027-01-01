@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"slices"
 
-	"github.com/turbot/pipe-fittings/utils"
+	"github.com/turbot/pipe-fittings/v2/utils"
 
 	"github.com/turbot/flowpipe/internal/output"
 	"github.com/turbot/flowpipe/internal/store"

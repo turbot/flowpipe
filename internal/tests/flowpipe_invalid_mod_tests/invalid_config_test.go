@@ -13,8 +13,8 @@ import (
 	"github.com/turbot/flowpipe/internal/flowpipeconfig"
 	fpparse "github.com/turbot/flowpipe/internal/parse"
 	"github.com/turbot/flowpipe/internal/tests/test_init"
-	"github.com/turbot/pipe-fittings/perr"
-	"github.com/turbot/pipe-fittings/workspace"
+	"github.com/turbot/pipe-fittings/v2/perr"
+	"github.com/turbot/pipe-fittings/v2/workspace"
 )
 
 type FlowpipeSimpleInvalidConfigTestSuite struct {
@@ -130,7 +130,7 @@ var invalidConfigTests = []invalidConfigTestSetup{
 		title:         "Invalid email integration - invalid smtp_tls value",
 		modDir:        "",
 		configDirs:    []string{"./mods/bad_email_integration_smtp_tls"},
-		containsError: "Attribute smtp_tls specified with invalid value dummy: email.my_email_app",
+		containsError: "Attribute smtp_tls must be one of auto, off, required: email.my_email_app",
 	},
 	{
 		title:         "Invalid notifier - no notify block provided",
