@@ -25,6 +25,7 @@
       ".epics/*/decisions.md",
       ".epics/*/design/**",
       ".goreleaser.yml",
+      ".devcontainer/build/**",
       "scripts/install.sh"
     ]
   },
